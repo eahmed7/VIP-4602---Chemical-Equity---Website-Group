@@ -1,0 +1,131 @@
+import { Link } from 'react-router-dom';
+import { Button } from '../components/ui/button';
+import { ArrowRight, BookOpen, Users, Target } from 'lucide-react';
+import { newsItems } from '../data/mockData';
+
+export function Home() {
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-white to-stone-50 dark:from-stone-900 dark:to-stone-800">
+      {/* Hero Section */}
+      <section className="py-20 px-4">
+        <div className="max-w-7xl mx-auto text-center">
+          <h1 className="text-5xl font-bold text-stone-900 dark:text-white mb-6">
+            VIP Environmental Research Team
+          </h1>
+          <p className="text-xl text-stone-600 dark:text-stone-300 mb-4 max-w-3xl mx-auto">
+            Advancing Environmental Science through AI and Technology
+          </p>
+          <p className="text-lg text-stone-500 dark:text-stone-400 mb-8 max-w-2xl mx-auto">
+            We are a multidisciplinary research team at Georgia Tech, applying cutting-edge
+            AI and machine learning to solve critical environmental challenges.
+          </p>
+          <div className="flex gap-4 justify-center">
+            <Link to="/research">
+              <Button size="lg" className="gap-2">
+                Explore Our Research <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
+            <Link to="/team">
+              <Button size="lg" variant="outline" className="gap-2">
+                Meet the Team <Users className="w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Mission Section */}
+      <section className="py-16 px-4 bg-white dark:bg-stone-900/50">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="text-center p-6">
+              <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Target className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <h3 className="text-xl font-semibold mb-3 text-stone-900 dark:text-white">
+                Our Mission
+              </h3>
+              <p className="text-stone-600 dark:text-stone-300">
+                To develop innovative AI solutions that address critical environmental challenges
+                in climate science, biodiversity conservation, and sustainable resource management.
+              </p>
+            </div>
+
+            <div className="text-center p-6">
+              <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <BookOpen className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <h3 className="text-xl font-semibold mb-3 text-stone-900 dark:text-white">
+                Research Areas
+              </h3>
+              <p className="text-stone-600 dark:text-stone-300">
+                Climate Modeling, Environmental Monitoring, Biodiversity Analysis,
+                Sustainable Agriculture, and Conservation Technology.
+              </p>
+            </div>
+
+            <div className="text-center p-6">
+              <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Users className="w-8 h-8 text-purple-600 dark:text-purple-400" />
+              </div>
+              <h3 className="text-xl font-semibold mb-3 text-stone-900 dark:text-white">
+                Collaboration
+              </h3>
+              <p className="text-stone-600 dark:text-stone-300">
+                We collaborate with environmental organizations, government agencies, and
+                international research institutions to create real-world impact.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* News Section */}
+      <section className="py-16 px-4">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-3xl font-bold text-stone-900 dark:text-white mb-4 text-center">
+            Latest News
+          </h2>
+          <div className="w-24 h-1 bg-emerald-600 mx-auto mb-8"></div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {newsItems.map((item) => (
+              <div
+                key={item.id}
+                className="bg-white dark:bg-stone-800 rounded-lg p-6 border border-stone-200 dark:border-stone-700 hover:shadow-lg transition-shadow"
+              >
+                <div className="text-sm text-stone-500 dark:text-stone-400 mb-2">
+                  {new Date(item.date).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </div>
+                <h3 className="text-lg font-semibold text-stone-900 dark:text-white mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-stone-600 dark:text-stone-300">{item.content}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 px-4 bg-emerald-600 dark:bg-emerald-700">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl font-bold text-white mb-4">
+            Interested in Joining Our Team?
+          </h2>
+          <p className="text-emerald-100 mb-8 text-lg">
+            We are always looking for passionate students and researchers dedicated to environmental solutions.
+          </p>
+          <Link to="/contact">
+            <Button size="lg" variant="outline" className="bg-white text-emerald-600 hover:bg-emerald-50">
+              Get in Touch
+            </Button>
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}
