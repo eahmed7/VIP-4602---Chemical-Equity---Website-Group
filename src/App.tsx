@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Leaf, Users, BookOpen, Target, Menu, X } from 'lucide-react';
 
 // Type definitions
-type PageType = 'home' | 'mission' | 'team' | 'publications';
+type PageType = 'home' | 'mission' | 'team' | 'teams' | 'publications';
 
 interface NavigationProps {
   currentPage: PageType;
@@ -28,6 +28,7 @@ const Router = () => {
     home: <HomePage setPage={setCurrentPage} />,
     mission: <MissionPage />,
     team: <TeamPage />,
+    teams: <TeamsPage setPage={setCurrentPage} />,
     publications: <PublicationsPage />
   };
 
@@ -52,7 +53,8 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMen
   const navItems: Array<{ id: PageType; label: string; icon: typeof Leaf }> = [
     { id: 'home', label: 'Home', icon: Leaf },
     { id: 'mission', label: 'Mission', icon: Target },
-    { id: 'team', label: 'Team', icon: Users },
+    { id: 'team', label: 'People', icon: Users },
+    { id: 'teams', label: 'Teams', icon: Users },
     { id: 'publications', label: 'Publications', icon: BookOpen }
   ];
 
@@ -61,12 +63,12 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMen
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <button 
+          <button
             onClick={() => setPage('home')}
             className="flex items-center space-x-2 text-xl font-bold hover:text-emerald-400 transition-colors"
           >
             <Leaf className="w-8 h-8 text-emerald-500" />
-            <span className="hidden sm:inline">EcoResearch Lab</span>
+            <span className="hidden sm:inline">Chemical Equity Initiative</span>
           </button>
 
           {/* Desktop Navigation */}
@@ -135,14 +137,13 @@ const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
           <div className="max-w-3xl">
             <div className="flex items-center space-x-3 mb-6">
               <Leaf className="w-12 h-12 text-emerald-400" />
-              <span className="text-emerald-400 font-semibold text-lg">Environmental Research</span>
+              <span className="text-emerald-400 font-semibold text-lg">Georgia Tech VIP Program</span>
             </div>
             <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-              Advancing Sustainable Solutions for a Thriving Planet
+              Exploring Chemical Equity in the Workplace
             </h1>
             <p className="text-xl text-stone-300 mb-8 leading-relaxed">
-              Our interdisciplinary team is dedicated to understanding and addressing 
-              critical environmental challenges through rigorous research and community engagement.
+              Our team investigates chronic chemical exposures in occupations that tangentially use chemicals—such as agriculture, transportation, and construction sectors—analyzing relationships between chemical exposure and economic, social, and racial backgrounds.
             </p>
             <div className="flex flex-wrap gap-4">
               <button 
@@ -167,9 +168,9 @@ const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { number: '50+', label: 'Research Publications' },
-              { number: '12', label: 'Team Members' },
-              { number: '8+', label: 'Years of Impact' }
+              { number: 'Forthcoming', label: 'Research Publications' },
+              { number: 'Growing', label: 'Team Members' },
+              { number: 'Active', label: 'VIP Team Status' }
             ].map((stat, i) => (
               <div key={i} className="text-center p-8 bg-stone-50 rounded-xl border border-stone-200">
                 <div className="text-4xl font-bold text-emerald-700 mb-2">{stat.number}</div>
@@ -185,16 +186,16 @@ const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-4xl font-bold text-center mb-4 text-stone-900">Research Focus Areas</h2>
           <p className="text-center text-stone-600 mb-12 max-w-2xl mx-auto">
-            Our work spans multiple domains of environmental science
+            Our work bridges chemistry, public health, and social justice
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
-              { title: 'Climate Resilience', desc: 'Developing strategies for communities to adapt to changing climate conditions' },
-              { title: 'Sustainable Agriculture', desc: 'Advancing farming practices that protect ecosystems and enhance food security' },
-              { title: 'Water Conservation', desc: 'Researching efficient water management and preservation techniques' },
-              { title: 'Biodiversity', desc: 'Protecting and restoring diverse ecosystems and wildlife habitats' },
-              { title: 'Renewable Energy', desc: 'Exploring clean energy solutions for sustainable communities' },
-              { title: 'Environmental Justice', desc: 'Ensuring equitable access to healthy environments for all communities' }
+              { title: 'Occupational Chemical Exposure', desc: 'Investigating chronic chemical exposures in agriculture, transportation, and construction sectors' },
+              { title: 'Environmental Justice & Equity', desc: 'Analyzing relationships between chemical exposure and economic, social, and racial backgrounds' },
+              { title: 'Data Mining & Analysis', desc: 'Leveraging state and federal data to identify patterns in chemical exposure and worker safety' },
+              { title: 'Chemical Toxicity Profiling', desc: 'Understanding chemical reactivity, physical properties, and toxicity profiles' },
+              { title: 'Worker Safety & Protection', desc: 'Evaluating safeguards and safety measures for vulnerable workers with limited resources' },
+              { title: 'Public Health Policy', desc: 'Assessing whether current legislatures adequately monitor, protect, and report chronic exposures' }
             ].map((area, i) => (
               <div key={i} className="bg-white p-6 rounded-xl border border-stone-200 hover:shadow-lg transition-shadow">
                 <div className="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center mb-4">
@@ -220,8 +221,7 @@ const MissionPage = () => {
           <h1 className="text-5xl font-bold mb-6 text-stone-900">Our Mission</h1>
           <div className="w-24 h-1 bg-emerald-600 mb-8"></div>
           <p className="text-2xl text-stone-700 leading-relaxed">
-            To advance environmental sustainability through rigorous scientific research, 
-            community partnership, and evidence-based policy advocacy.
+            To explore chronic chemical exposures in occupations tangentially using chemicals and analyze state and federal data to understand relationships between chemical exposure and economic, social, and racial backgrounds.
           </p>
         </div>
 
@@ -229,59 +229,61 @@ const MissionPage = () => {
           <section className="bg-white p-8 rounded-xl border border-stone-200">
             <h2 className="text-2xl font-bold mb-4 text-stone-900 flex items-center">
               <Target className="w-6 h-6 mr-3 text-emerald-600" />
-              Vision
+              Goals
             </h2>
+            <p className="text-stone-700 leading-relaxed mb-4">
+              The Chemical Equity VIP team analyzes state and federal data, leveraging molecular understanding of chemical reactivity, physical properties, and toxicity profiles. We study relationships between chemical exposure and economic, social, and racial backgrounds.
+            </p>
             <p className="text-stone-700 leading-relaxed">
-              We envision a world where environmental health and human wellbeing are inseparable, 
-              where sustainable practices are the norm, and where every community has access to 
-              clean air, water, and thriving ecosystems.
+              Results will be published in original research papers, with students serving as co-authors of the publications.
             </p>
           </section>
 
           <section className="bg-white p-8 rounded-xl border border-stone-200">
-            <h2 className="text-2xl font-bold mb-4 text-stone-900">Core Values</h2>
+            <h2 className="text-2xl font-bold mb-4 text-stone-900">Key Questions We Address</h2>
             <div className="space-y-4">
               {[
-                { title: 'Scientific Rigor', desc: 'We maintain the highest standards of research integrity and methodology' },
-                { title: 'Community Collaboration', desc: 'We partner with local communities as co-creators of knowledge' },
-                { title: 'Environmental Justice', desc: 'We center equity in all our research and advocacy efforts' },
-                { title: 'Innovation', desc: 'We embrace creative approaches to complex environmental challenges' },
-                { title: 'Transparency', desc: 'We openly share our findings and processes with stakeholders' }
-              ].map((value, i) => (
+                'Is there equity and equitable protection to chemicals in non-scientific professions which tangentially use chemicals?',
+                'Which populations are more at risk to be exposed to harmful to health chemicals?',
+                'Which chemicals are most likely to lead to chronic exposures and illnesses in non-technical professions?',
+                'Do the current state and federal legislatures adequately and accurately monitor, protect and report chronic exposures to harmful chemicals?',
+                'Which safeguards and safety measures are currently in place to protect vulnerable workers with limited resources?',
+                'How can chemists and scientists effectively and actively support the broader public and workers\' awareness and safety in occupations which do not require technical trainings?'
+              ].map((question, i) => (
                 <div key={i} className="flex">
                   <div className="flex-shrink-0 w-2 h-2 bg-emerald-600 rounded-full mt-2 mr-4"></div>
-                  <div>
-                    <h3 className="font-bold text-stone-900 mb-1">{value.title}</h3>
-                    <p className="text-stone-600">{value.desc}</p>
-                  </div>
+                  <p className="text-stone-700">{question}</p>
                 </div>
               ))}
             </div>
           </section>
 
           <section className="bg-emerald-50 p-8 rounded-xl border border-emerald-200">
-            <h2 className="text-2xl font-bold mb-4 text-stone-900">Our Approach</h2>
-            <p className="text-stone-700 leading-relaxed mb-4">
-              We believe effective environmental research requires:
-            </p>
-            <ul className="space-y-3 text-stone-700">
-              <li className="flex items-start">
-                <span className="text-emerald-600 mr-2">•</span>
-                <span><strong>Interdisciplinary collaboration</strong> across natural sciences, social sciences, and humanities</span>
-              </li>
-              <li className="flex items-start">
-                <span className="text-emerald-600 mr-2">•</span>
-                <span><strong>Long-term field research</strong> that captures ecological patterns over time</span>
-              </li>
-              <li className="flex items-start">
-                <span className="text-emerald-600 mr-2">•</span>
-                <span><strong>Community-engaged methods</strong> that value local and traditional knowledge</span>
-              </li>
-              <li className="flex items-start">
-                <span className="text-emerald-600 mr-2">•</span>
-                <span><strong>Action-oriented outcomes</strong> that inform policy and practice</span>
-              </li>
-            </ul>
+            <h2 className="text-2xl font-bold mb-4 text-stone-900">Methods & Technologies</h2>
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-bold text-stone-900 mb-2">Research Methods</h3>
+                <ul className="space-y-2 text-stone-700">
+                  <li className="flex items-start">
+                    <span className="text-emerald-600 mr-2">•</span>
+                    <span>Literature review</span>
+                  </li>
+                  <li className="flex items-start">
+                    <span className="text-emerald-600 mr-2">•</span>
+                    <span>Data mining of state and federal databases</span>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3 className="font-bold text-stone-900 mb-2">Technologies</h3>
+                <ul className="space-y-2 text-stone-700">
+                  <li className="flex items-start">
+                    <span className="text-emerald-600 mr-2">•</span>
+                    <span>Data analysis and visualization software (such as Tableau)</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </section>
         </div>
       </div>
@@ -289,44 +291,31 @@ const MissionPage = () => {
   );
 };
 
-// Team Page
+// Team Page (People)
 const TeamPage = () => {
-  const team = [
+  const advisors = [
     {
-      name: 'Dr. Sarah Mitchell',
-      role: 'Principal Investigator',
-      bio: 'Environmental ecologist with 15+ years researching climate adaptation strategies',
-      image: '👩‍🔬'
+      name: 'Dr. Pamela Pollet',
+      role: 'Faculty Advisor',
+      department: 'School of Chemistry and Biochemistry',
+      email: 'pamela.pollet@chemistry.gatech.edu',
+      initials: 'PP'
     },
     {
-      name: 'Dr. James Chen',
-      role: 'Research Scientist',
-      bio: 'Specializes in sustainable agriculture and soil health restoration',
-      image: '👨‍🔬'
-    },
+      name: 'Jenny Houlroyd',
+      role: 'Co-Advisor',
+      department: 'Safety, Health and Environmental Services',
+      email: 'jenny.houlroyd@innovate.gatech.edu',
+      initials: 'JH'
+    }
+  ];
+
+  const students = [
     {
-      name: 'Dr. Maria Rodriguez',
-      role: 'Research Scientist',
-      bio: 'Water conservation expert focused on community-based solutions',
-      image: '👩‍🔬'
-    },
-    {
-      name: 'Dr. Michael Thompson',
-      role: 'Senior Researcher',
-      bio: 'Biodiversity conservation and ecosystem restoration specialist',
-      image: '👨‍🔬'
-    },
-    {
-      name: 'Emily Parker',
-      role: 'PhD Candidate',
-      bio: 'Studying renewable energy integration in rural communities',
-      image: '👩‍💼'
-    },
-    {
-      name: 'David Kim',
-      role: 'PhD Candidate',
-      bio: 'Researching environmental justice and policy implementation',
-      image: '👨‍💼'
+      name: 'Student Profile',
+      role: 'VIP Team Member',
+      bio: 'In Progress',
+      initials: 'SP'
     }
   ];
 
@@ -334,38 +323,158 @@ const TeamPage = () => {
     <div className="py-20 bg-stone-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold mb-6 text-stone-900">Our Team</h1>
+          <h1 className="text-5xl font-bold mb-6 text-stone-900">Our People</h1>
           <div className="w-24 h-1 bg-emerald-600 mx-auto mb-8"></div>
           <p className="text-xl text-stone-600 max-w-3xl mx-auto">
-            A diverse group of dedicated researchers, scientists, and scholars working together 
-            to create a sustainable future.
+            Meet the advisors and students working together to advance chemical equity research.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {team.map((member, i) => (
-            <div key={i} className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-shadow">
-              <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 h-48 flex items-center justify-center text-7xl">
-                {member.image}
+        {/* Advisors Section */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold mb-8 text-stone-900 text-center">Advisors</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {advisors.map((advisor, i) => (
+              <div key={i} className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-shadow">
+                <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 h-48 flex items-center justify-center">
+                  <div className="w-32 h-32 bg-emerald-600 rounded-full flex items-center justify-center text-white text-4xl font-bold">
+                    {advisor.initials}
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold mb-1 text-stone-900">{advisor.name}</h3>
+                  <p className="text-emerald-700 font-semibold mb-2">{advisor.role}</p>
+                  <p className="text-stone-600 mb-3 text-sm">{advisor.department}</p>
+                  <a href={`mailto:${advisor.email}`} className="text-emerald-600 hover:text-emerald-700 text-sm break-all">
+                    {advisor.email}
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Students Section */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold mb-8 text-stone-900 text-center">Students</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {students.map((student, i) => (
+              <div key={i} className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-shadow">
+                <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 h-48 flex items-center justify-center">
+                  <div className="w-32 h-32 bg-stone-400 rounded-full flex items-center justify-center text-white text-4xl font-bold">
+                    {student.initials}
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold mb-1 text-stone-900">{student.name}</h3>
+                  <p className="text-emerald-700 font-semibold mb-3">{student.role}</p>
+                  <p className="text-stone-600 leading-relaxed">{student.bio}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 text-center">
+            <p className="text-stone-500 italic">More student profiles coming soon...</p>
+          </div>
+        </div>
+
+        {/* Join Section */}
+        <div className="bg-white p-8 rounded-xl border border-stone-200">
+          <h2 className="text-2xl font-bold mb-4 text-stone-900 text-center">Join Our Team</h2>
+          <p className="text-center text-stone-600 mb-6 max-w-2xl mx-auto">
+            No preparation required! We welcome students from all majors interested in chemistry, public health, and social justice.
+          </p>
+          <div className="text-center space-y-4">
+            <div className="bg-emerald-50 p-4 rounded-lg inline-block">
+              <p className="font-semibold text-stone-900 mb-2">Team Meetings</p>
+              <p className="text-stone-700">Full Team: Mondays 12:30-1:20 PM</p>
+              <p className="text-stone-600 text-sm">Subteam meetings scheduled after classes begin</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Teams Page
+interface TeamsPageProps {
+  setPage: (page: PageType) => void;
+}
+
+const TeamsPage: React.FC<TeamsPageProps> = ({ setPage }) => {
+  const teams = [
+    {
+      name: 'Data Analysis Team',
+      description: 'Mining and analyzing state and federal chemical exposure data',
+      focus: 'Statistical analysis, data visualization, pattern identification',
+      label: 'DATA'
+    },
+    {
+      name: 'Literature Review Team',
+      description: 'Reviewing scientific literature on chemical toxicity and occupational exposure',
+      focus: 'Research synthesis, chemical profiling, toxicity assessment',
+      label: 'LIT'
+    },
+    {
+      name: 'Policy Research Team',
+      description: 'Examining current regulations and worker protection legislation',
+      focus: 'Legislative analysis, policy evaluation, compliance assessment',
+      label: 'POLICY'
+    },
+    {
+      name: 'Social Justice Team',
+      description: 'Investigating equity dimensions of chemical exposure across populations',
+      focus: 'Demographic analysis, disparity identification, environmental justice',
+      label: 'JUSTICE'
+    }
+  ];
+
+  return (
+    <div className="py-20 bg-stone-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-16">
+          <h1 className="text-5xl font-bold mb-6 text-stone-900">Research Teams</h1>
+          <div className="w-24 h-1 bg-emerald-600 mx-auto mb-8"></div>
+          <p className="text-xl text-stone-600 max-w-3xl mx-auto">
+            Our VIP team is organized into focused subteams, each tackling different aspects of chemical equity research.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {teams.map((team, i) => (
+            <div
+              key={i}
+              className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-all cursor-pointer transform hover:-translate-y-1"
+            >
+              <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 h-32 flex items-center justify-center">
+                <div className="text-emerald-800 text-2xl font-bold tracking-wider">
+                  {team.label}
+                </div>
               </div>
               <div className="p-6">
-                <h3 className="text-xl font-bold mb-1 text-stone-900">{member.name}</h3>
-                <p className="text-emerald-700 font-semibold mb-3">{member.role}</p>
-                <p className="text-stone-600 leading-relaxed">{member.bio}</p>
+                <h3 className="text-2xl font-bold mb-3 text-stone-900">{team.name}</h3>
+                <p className="text-stone-700 mb-4 leading-relaxed">{team.description}</p>
+                <div className="bg-emerald-50 p-4 rounded-lg">
+                  <p className="text-sm font-semibold text-emerald-900 mb-1">Focus Areas:</p>
+                  <p className="text-sm text-stone-700">{team.focus}</p>
+                </div>
               </div>
             </div>
           ))}
         </div>
 
         <div className="mt-16 bg-white p-8 rounded-xl border border-stone-200">
-          <h2 className="text-2xl font-bold mb-4 text-stone-900 text-center">Join Our Team</h2>
+          <h2 className="text-2xl font-bold mb-4 text-stone-900 text-center">Join a Subteam</h2>
           <p className="text-center text-stone-600 mb-6 max-w-2xl mx-auto">
-            We're always looking for passionate researchers and collaborators. 
-            Check back for open positions and research opportunities.
+            Subteam meetings are scheduled after classes begin. All students are welcome to join based on their interests and availability.
           </p>
           <div className="text-center">
-            <button className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors">
-              View Opportunities
+            <button
+              onClick={() => setPage('team')}
+              className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
+            >
+              Meet the Team
             </button>
           </div>
         </div>
@@ -376,51 +485,6 @@ const TeamPage = () => {
 
 // Publications Page
 const PublicationsPage = () => {
-  const publications = [
-    {
-      year: 2024,
-      title: 'Climate-Resilient Agriculture: A Framework for Smallholder Farmers',
-      authors: 'Mitchell, S., Chen, J., Rodriguez, M.',
-      journal: 'Environmental Science & Policy',
-      type: 'Journal Article'
-    },
-    {
-      year: 2024,
-      title: 'Water Conservation Strategies in Semi-Arid Regions',
-      authors: 'Rodriguez, M., Thompson, M.',
-      journal: 'Journal of Hydrology',
-      type: 'Journal Article'
-    },
-    {
-      year: 2023,
-      title: 'Biodiversity Restoration in Urban Ecosystems',
-      authors: 'Thompson, M., Parker, E.',
-      journal: 'Urban Ecology Review',
-      type: 'Journal Article'
-    },
-    {
-      year: 2023,
-      title: 'Community Solar: Lessons from Implementation',
-      authors: 'Parker, E., Mitchell, S.',
-      journal: 'Renewable Energy Journal',
-      type: 'Research Paper'
-    },
-    {
-      year: 2023,
-      title: 'Environmental Justice in Policy Making',
-      authors: 'Kim, D., Rodriguez, M.',
-      journal: 'Policy Studies Journal',
-      type: 'Journal Article'
-    },
-    {
-      year: 2022,
-      title: 'Soil Health Indicators for Sustainable Farming',
-      authors: 'Chen, J., Thompson, M.',
-      journal: 'Agriculture, Ecosystems & Environment',
-      type: 'Journal Article'
-    }
-  ];
-
   return (
     <div className="py-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -428,41 +492,50 @@ const PublicationsPage = () => {
           <h1 className="text-5xl font-bold mb-6 text-stone-900">Publications</h1>
           <div className="w-24 h-1 bg-emerald-600 mx-auto mb-8"></div>
           <p className="text-xl text-stone-600 max-w-3xl mx-auto">
-            Our research contributes to the global knowledge base on environmental sustainability 
-            and climate action.
+            Our research on chemical equity and occupational exposure will contribute to the scientific understanding of workplace safety and environmental justice.
           </p>
         </div>
 
-        <div className="space-y-6">
-          {publications.map((pub, i) => (
-            <div key={i} className="bg-white p-6 rounded-xl border border-stone-200 hover:shadow-lg transition-shadow">
-              <div className="flex items-start justify-between mb-3">
-                <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-sm font-semibold">
-                  {pub.year}
-                </span>
-                <span className="text-sm text-stone-500">{pub.type}</span>
-              </div>
-              <h3 className="text-xl font-bold text-stone-900 mb-2">{pub.title}</h3>
-              <p className="text-stone-600 mb-2">{pub.authors}</p>
-              <p className="text-emerald-700 italic">{pub.journal}</p>
-            </div>
-          ))}
+        <div className="bg-white p-12 rounded-xl border border-stone-200 text-center">
+          <h2 className="text-3xl font-bold mb-4 text-stone-900">Research in Progress</h2>
+          <p className="text-lg text-stone-600 mb-6 max-w-2xl mx-auto">
+            Our team is actively conducting research on chronic chemical exposures in non-technical occupations. Publications are forthcoming, with student team members as co-authors.
+          </p>
+          <div className="bg-emerald-50 p-6 rounded-lg max-w-2xl mx-auto">
+            <h3 className="font-bold text-stone-900 mb-3">Current Research Focus</h3>
+            <ul className="text-left space-y-2 text-stone-700">
+              <li className="flex items-start">
+                <span className="text-emerald-600 mr-2">•</span>
+                <span>Analysis of state and federal chemical exposure data</span>
+              </li>
+              <li className="flex items-start">
+                <span className="text-emerald-600 mr-2">•</span>
+                <span>Chemical toxicity profiling in agriculture, transportation, and construction sectors</span>
+              </li>
+              <li className="flex items-start">
+                <span className="text-emerald-600 mr-2">•</span>
+                <span>Equity analysis across economic, social, and racial backgrounds</span>
+              </li>
+              <li className="flex items-start">
+                <span className="text-emerald-600 mr-2">•</span>
+                <span>Evaluation of current worker protection legislation</span>
+              </li>
+            </ul>
+          </div>
         </div>
 
         <div className="mt-12 bg-emerald-50 p-8 rounded-xl border border-emerald-200">
           <h2 className="text-2xl font-bold mb-4 text-stone-900 text-center">Stay Updated</h2>
           <p className="text-center text-stone-700 mb-6">
-            Subscribe to receive notifications about new publications and research findings.
+            Check back for updates on our research findings and forthcoming publications.
           </p>
-          <div className="flex gap-3 max-w-md mx-auto">
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="flex-1 px-4 py-3 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-            <button className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors">
-              Subscribe
-            </button>
+          <div className="text-center">
+            <p className="text-stone-600">
+              For inquiries, contact{' '}
+              <a href="mailto:pamela.pollet@chemistry.gatech.edu" className="text-emerald-600 hover:text-emerald-700 font-semibold">
+                Dr. Pamela Pollet
+              </a>
+            </p>
           </div>
         </div>
       </div>
@@ -479,37 +552,55 @@ const Footer: React.FC<FooterProps> = ({ setPage }) => {
           <div>
             <div className="flex items-center space-x-2 mb-4">
               <Leaf className="w-8 h-8 text-emerald-500" />
-              <span className="text-xl font-bold text-white">EcoResearch Lab</span>
+              <span className="text-xl font-bold text-white">Chemical Equity Initiative</span>
             </div>
             <p className="text-stone-400">
-              Advancing environmental sustainability through science and community partnership.
+              Exploring chemical equity at the intersection of chemistry, public health, and social justice.
+            </p>
+            <p className="text-stone-400 mt-3 text-sm">
+              Georgia Tech VIP Program
             </p>
           </div>
           <div>
             <h3 className="text-white font-bold mb-4">Quick Links</h3>
             <div className="space-y-2">
-              {(['home', 'mission', 'team', 'publications'] as const).map((page) => (
+              {(['home', 'mission', 'team', 'teams', 'publications'] as const).map((page) => (
                 <button
                   key={page}
                   onClick={() => setPage(page)}
                   className="block hover:text-emerald-400 transition-colors capitalize"
                 >
-                  {page}
+                  {page === 'team' ? 'People' : page}
                 </button>
               ))}
             </div>
           </div>
           <div>
-            <h3 className="text-white font-bold mb-4">Contact</h3>
-            <p className="text-stone-400">
-              Email: info@ecoresearchlab.org<br />
-              Phone: (555) 123-4567<br />
-              Address: 123 Research Way
-            </p>
+            <h3 className="text-white font-bold mb-4">Contact & Meetings</h3>
+            <div className="text-stone-400 space-y-2">
+              <p>
+                <strong className="text-white">Faculty Advisor:</strong><br />
+                Dr. Pamela Pollet<br />
+                <a href="mailto:pamela.pollet@chemistry.gatech.edu" className="text-emerald-400 hover:text-emerald-300 text-sm">
+                  pamela.pollet@chemistry.gatech.edu
+                </a>
+              </p>
+              <p>
+                <strong className="text-white">Co-Advisor:</strong><br />
+                Jenny Houlroyd<br />
+                <a href="mailto:jenny.houlroyd@innovate.gatech.edu" className="text-emerald-400 hover:text-emerald-300 text-sm">
+                  jenny.houlroyd@innovate.gatech.edu
+                </a>
+              </p>
+              <p className="pt-2">
+                <strong className="text-white">Team Meetings:</strong><br />
+                Mondays 12:30-1:20 PM
+              </p>
+            </div>
           </div>
         </div>
         <div className="border-t border-stone-800 mt-8 pt-8 text-center text-stone-500">
-          <p>© 2024 EcoResearch Lab. All rights reserved.</p>
+          <p>© 2024 Chemical Equity Initiative - Georgia Institute of Technology. All rights reserved.</p>
         </div>
       </div>
     </footer>
