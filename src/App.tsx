@@ -316,10 +316,11 @@ const TeamPage = () => {
 
   const students = [
     {
-      name: 'Student Profile',
+      name: 'Steven Murley',
       role: 'VIP Team Member',
-      bio: 'In Progress',
-      initials: 'SP'
+      bio: 'Full-stack developer on the website team. Bio in progress.',
+      initials: 'SM',
+      image: '/images/people/steven-murley.jpg'
     }
   ];
 
@@ -327,14 +328,14 @@ const TeamPage = () => {
     {
       name: 'Diya Godavarti',
       role: 'Alumni',
-      bio: 'Former VIP Team Member',
+      bio: 'Bio in progress.',
       initials: 'DG',
       image: '/images/people/diya-godavarti.jpg'
     },
     {
       name: 'Manning Hunter',
       role: 'Alumni',
-      bio: 'Former VIP Team Member',
+      bio: 'Bio in progress.',
       initials: 'MH',
       image: '/images/people/manning-hunter.jpg'
     }
@@ -394,7 +395,19 @@ const TeamPage = () => {
             {students.map((student, i) => (
               <div key={i} className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-shadow">
                 <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 h-48 flex items-center justify-center">
-                  <div className="w-32 h-32 bg-stone-400 rounded-full flex items-center justify-center text-white text-4xl font-bold">
+                  {'image' in student && student.image ? (
+                    <img
+                      src={student.image}
+                      alt={student.name}
+                      className="w-32 h-32 rounded-full object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                        target.nextElementSibling?.classList.remove('hidden');
+                      }}
+                    />
+                  ) : null}
+                  <div className={`w-32 h-32 bg-stone-400 rounded-full flex items-center justify-center text-white text-4xl font-bold ${'image' in student && student.image ? 'hidden' : ''}`}>
                     {student.initials}
                   </div>
                 </div>
