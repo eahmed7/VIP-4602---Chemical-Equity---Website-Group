@@ -140,10 +140,10 @@ const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
               <span className="text-emerald-400 font-semibold text-lg">Georgia Tech VIP Program</span>
             </div>
             <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-              Exploring Chemical Equity in the Workplace
+              Exploring Chemical Equity
             </h1>
             <p className="text-xl text-stone-300 mb-8 leading-relaxed">
-              Our team investigates chronic chemical exposures in occupations that tangentially use chemicals—such as agriculture, transportation, and construction sectors—analyzing relationships between chemical exposure and economic, social, and racial backgrounds.
+              Our team investigates chronic chemical exposures in occupations that tangentially use chemicals—such as agriculture, transportation, and construction sectors—analyzing relationships between chemical exposure, socioeconomic factors and public health.
             </p>
             <div className="flex flex-wrap gap-4">
               <button 
@@ -220,8 +220,11 @@ const MissionPage = () => {
         <div className="mb-12">
           <h1 className="text-5xl font-bold mb-6 text-stone-900">Our Mission</h1>
           <div className="w-24 h-1 bg-emerald-600 mb-8"></div>
-          <p className="text-2xl text-stone-700 leading-relaxed">
-            To explore chronic chemical exposures in occupations tangentially using chemicals and analyze state and federal data to understand relationships between chemical exposure and economic, social, and racial backgrounds.
+          <p className="text-xl text-stone-700 leading-relaxed">
+            The Chemical Equity Initiative is a transdisciplinary project at the intersection of chemistry, public health & policies and advocacy. We analyze state and federal data, leveraging molecular understanding of chemical reactivity, physical properties, and toxicity profiles. We further investigate context-sensitive and disaggregated data to establish accurate understanding and identify calibrated risk management solutions.
+          </p>
+          <p className="text-xl text-stone-700 leading-relaxed mt-4">
+            Our results and studies are published in original research papers, with students as co-authors of the publications.
           </p>
         </div>
 
@@ -299,7 +302,8 @@ const TeamPage = () => {
       role: 'Faculty Advisor',
       department: 'School of Chemistry and Biochemistry',
       email: 'pamela.pollet@chemistry.gatech.edu',
-      initials: 'PP'
+      initials: 'PP',
+      image: '/images/people/pamela-pollet.jpg'
     },
     {
       name: 'Jenny Houlroyd',
@@ -316,6 +320,23 @@ const TeamPage = () => {
       role: 'VIP Team Member',
       bio: 'In Progress',
       initials: 'SP'
+    }
+  ];
+
+  const alumni = [
+    {
+      name: 'Diya Godavarti',
+      role: 'Alumni',
+      bio: 'Former VIP Team Member',
+      initials: 'DG',
+      image: '/images/people/diya-godavarti.jpg'
+    },
+    {
+      name: 'Manning Hunter',
+      role: 'Alumni',
+      bio: 'Former VIP Team Member',
+      initials: 'MH',
+      image: '/images/people/manning-hunter.jpg'
     }
   ];
 
@@ -337,7 +358,19 @@ const TeamPage = () => {
             {advisors.map((advisor, i) => (
               <div key={i} className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-shadow">
                 <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 h-48 flex items-center justify-center">
-                  <div className="w-32 h-32 bg-emerald-600 rounded-full flex items-center justify-center text-white text-4xl font-bold">
+                  {'image' in advisor && advisor.image ? (
+                    <img
+                      src={advisor.image}
+                      alt={advisor.name}
+                      className="w-32 h-32 rounded-full object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                        target.nextElementSibling?.classList.remove('hidden');
+                      }}
+                    />
+                  ) : null}
+                  <div className={`w-32 h-32 bg-emerald-600 rounded-full flex items-center justify-center text-white text-4xl font-bold ${'image' in advisor && advisor.image ? 'hidden' : ''}`}>
                     {advisor.initials}
                   </div>
                 </div>
@@ -375,6 +408,39 @@ const TeamPage = () => {
           </div>
           <div className="mt-8 text-center">
             <p className="text-stone-500 italic">More student profiles coming soon...</p>
+          </div>
+        </div>
+
+        {/* Alumni Section */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold mb-8 text-stone-900 text-center">Alumni</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {alumni.map((alum, i) => (
+              <div key={i} className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-shadow">
+                <div className="bg-gradient-to-br from-stone-100 to-stone-50 h-48 flex items-center justify-center">
+                  {alum.image ? (
+                    <img
+                      src={alum.image}
+                      alt={alum.name}
+                      className="w-32 h-32 rounded-full object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                        target.nextElementSibling?.classList.remove('hidden');
+                      }}
+                    />
+                  ) : null}
+                  <div className={`w-32 h-32 bg-stone-400 rounded-full flex items-center justify-center text-white text-4xl font-bold ${alum.image ? 'hidden' : ''}`}>
+                    {alum.initials}
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold mb-1 text-stone-900">{alum.name}</h3>
+                  <p className="text-stone-500 font-semibold mb-3">{alum.role}</p>
+                  <p className="text-stone-600 leading-relaxed">{alum.bio}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
