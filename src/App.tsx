@@ -181,7 +181,7 @@ const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
         </div>
       </section>
 
-      {/* Research Focus Areas */}
+      {/* Research Focus Areas - Commented out for now
       <section className="bg-stone-50 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-4xl font-bold text-center mb-4 text-stone-900">Research Focus Areas</h2>
@@ -208,6 +208,7 @@ const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
           </div>
         </div>
       </section>
+      */}
     </div>
   );
 };
