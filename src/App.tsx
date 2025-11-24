@@ -168,9 +168,9 @@ const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { number: 'Forthcoming', label: 'Research Publications' },
-              { number: 'Growing', label: 'Team Members' },
-              { number: 'Active', label: 'VIP Team Status' }
+              { number: '37', label: 'Research Publications' },
+              { number: '21', label: 'Team Members' },
+              { number: '4', label: 'Research Teams' }
             ].map((stat, i) => (
               <div key={i} className="text-center p-8 bg-stone-50 rounded-xl border border-stone-200">
                 <div className="text-4xl font-bold text-emerald-700 mb-2">{stat.number}</div>
