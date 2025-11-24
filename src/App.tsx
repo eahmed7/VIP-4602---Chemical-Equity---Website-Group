@@ -484,28 +484,28 @@ interface TeamsPageProps {
 const TeamsPage: React.FC<TeamsPageProps> = ({ setPage }) => {
   const teams = [
     {
-      name: 'Data Analysis Team',
-      description: 'Mining and analyzing state and federal chemical exposure data',
-      focus: 'Statistical analysis, data visualization, pattern identification',
-      label: 'DATA'
+      name: 'Website Team',
+      description: 'Developing and maintaining the Chemical Equity Initiative web presence',
+      focus: 'Web development, user experience, content management',
+      label: 'WEB'
     },
     {
-      name: 'Literature Review Team',
-      description: 'Reviewing scientific literature on chemical toxicity and occupational exposure',
-      focus: 'Research synthesis, chemical profiling, toxicity assessment',
-      label: 'LIT'
+      name: 'Silicosis Team',
+      description: 'Researching silica exposure and silicosis in occupational settings',
+      focus: 'Silica dust exposure, respiratory health, worker protection',
+      label: 'SILICOSIS'
     },
     {
-      name: 'Policy Research Team',
-      description: 'Examining current regulations and worker protection legislation',
-      focus: 'Legislative analysis, policy evaluation, compliance assessment',
-      label: 'POLICY'
+      name: 'BioLab Team',
+      description: 'Investigating chemical exposures in laboratory and biological research settings',
+      focus: 'Laboratory safety, biological hazards, exposure assessment',
+      label: 'BIOLAB'
     },
     {
-      name: 'Social Justice Team',
-      description: 'Investigating equity dimensions of chemical exposure across populations',
-      focus: 'Demographic analysis, disparity identification, environmental justice',
-      label: 'JUSTICE'
+      name: 'Atrazine Team',
+      description: 'Studying atrazine herbicide exposure and its health implications',
+      focus: 'Pesticide exposure, agricultural workers, environmental health',
+      label: 'ATRAZINE'
     }
   ];
 
