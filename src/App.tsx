@@ -1,14 +1,24 @@
 import React, { useState } from 'react';
-import { Leaf, Users, BookOpen, Target, Menu, X } from 'lucide-react';
+import { Leaf, Users, BookOpen, Target, Menu, X, ChevronDown } from 'lucide-react';
 
 // Type definitions
-type PageType = 'home' | 'mission' | 'team' | 'teams' | 'publications';
+type PageType = 'home' | 'mission' | 'team' | 'teams' | 'publications' | 'team-detail' | 'person-detail';
+
+interface TeamDetailState {
+  teamIndex: number;
+}
+
+interface PersonDetailState {
+  type: 'advisor' | 'student' | 'alumni';
+  index: number;
+}
 
 interface NavigationProps {
   currentPage: PageType;
   setPage: (page: PageType) => void;
   mobileMenuOpen: boolean;
   setMobileMenuOpen: (open: boolean) => void;
+  isHomePage?: boolean;
 }
 
 interface HomePageProps {
@@ -23,67 +33,115 @@ interface FooterProps {
 const Router = () => {
   const [currentPage, setCurrentPage] = useState<PageType>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [teamDetailState, setTeamDetailState] = useState<TeamDetailState | null>(null);
+  const [personDetailState, setPersonDetailState] = useState<PersonDetailState | null>(null);
+
+  const navigateToTeamDetail = (teamIndex: number) => {
+    setTeamDetailState({ teamIndex });
+    setCurrentPage('team-detail');
+    window.scrollTo(0, 0);
+  };
+
+  const navigateToPersonDetail = (type: 'advisor' | 'student' | 'alumni', index: number) => {
+    setPersonDetailState({ type, index });
+    setCurrentPage('person-detail');
+    window.scrollTo(0, 0);
+  };
+
+  const navigateToPage = (page: PageType) => {
+    if (page !== 'team-detail' && page !== 'person-detail') {
+      setTeamDetailState(null);
+      setPersonDetailState(null);
+    }
+    setCurrentPage(page);
+    window.scrollTo(0, 0);
+  };
 
   const pages: Record<PageType, React.ReactNode> = {
-    home: <HomePage setPage={setCurrentPage} />,
+    home: <HomePage setPage={navigateToPage} />,
     mission: <MissionPage />,
-    team: <TeamPage />,
-    teams: <TeamsPage setPage={setCurrentPage} />,
-    publications: <PublicationsPage />
+    team: <TeamPage navigateToPersonDetail={navigateToPersonDetail} />,
+    teams: <TeamsPage navigateToTeamDetail={navigateToTeamDetail} setPage={navigateToPage} />,
+    publications: <PublicationsPage />,
+    'team-detail': teamDetailState ? <TeamDetailPage teamIndex={teamDetailState.teamIndex} setPage={navigateToPage} /> : <div>Loading...</div>,
+    'person-detail': personDetailState ? <PersonDetailPage type={personDetailState.type} index={personDetailState.index} setPage={navigateToPage} /> : <div>Loading...</div>
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Navigation 
-        currentPage={currentPage} 
-        setPage={setCurrentPage}
+    <div className="min-h-screen bg-white">
+      <Navigation
+        currentPage={currentPage}
+        setPage={navigateToPage}
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
+        isHomePage={currentPage === 'home'}
       />
       <main>
         {pages[currentPage]}
       </main>
-      <Footer setPage={setCurrentPage} />
+      <Footer setPage={navigateToPage} />
     </div>
   );
 };
 
 // Navigation Component
-const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMenuOpen, setMobileMenuOpen }) => {
+const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMenuOpen, setMobileMenuOpen, isHomePage = false }) => {
+  const [isVisible, setIsVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      // Show nav immediately on any scroll (only on home page)
+      if (isHomePage) {
+        setIsVisible(window.scrollY > 0);
+      } else {
+        setIsVisible(true);
+      }
+    };
+
+    // Set initial visibility
+    if (!isHomePage) {
+      setIsVisible(true);
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isHomePage]);
+
   const navItems: Array<{ id: PageType; label: string; icon: typeof Leaf }> = [
     { id: 'home', label: 'Home', icon: Leaf },
     { id: 'mission', label: 'Mission', icon: Target },
     { id: 'team', label: 'People', icon: Users },
     { id: 'teams', label: 'Teams', icon: Users },
-    { id: 'publications', label: 'Publications', icon: BookOpen }
+    { id: 'publications', label: 'Recent Events', icon: BookOpen }
   ];
 
   return (
-    <nav className="bg-stone-900 text-stone-100 sticky top-0 z-50 shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+    <nav className={`bg-white backdrop-blur-md text-gray-800 sticky top-0 z-50 border-b border-gray-100 transition-transform duration-300 ${
+      isVisible ? 'translate-y-0' : '-translate-y-full'
+    }`}>
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="flex justify-between items-center h-20">
           {/* Logo */}
           <button
             onClick={() => setPage('home')}
-            className="flex items-center space-x-2 text-xl font-bold hover:text-emerald-400 transition-colors"
+            className="flex items-center space-x-3 text-xl font-semibold hover:opacity-80 transition-opacity"
           >
-            <Leaf className="w-8 h-8 text-emerald-500" />
-            <span className="hidden sm:inline">Chemical Equity Initiative</span>
+            <Leaf className="w-7 h-7 text-emerald-500" />
+            <span className="hidden sm:inline text-gray-900">Chemical Equity Initiative</span>
           </button>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex space-x-1">
+          <div className="hidden md:flex items-center space-x-2">
             {navItems.map(item => (
               <button
                 key={item.id}
                 onClick={() => setPage(item.id)}
-                className={`px-4 py-2 rounded-md transition-colors flex items-center space-x-2 ${
-                  currentPage === item.id 
-                    ? 'bg-emerald-600 text-white' 
-                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${
+                  currentPage === item.id
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
-                <item.icon className="w-4 h-4" />
                 <span>{item.label}</span>
               </button>
             ))}
@@ -92,15 +150,15 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMen
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-md hover:bg-stone-800"
+            className="md:hidden p-2 rounded-lg hover:bg-gray-50 transition-colors"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-6 h-6 text-gray-700" /> : <Menu className="w-6 h-6 text-gray-700" />}
           </button>
         </div>
 
         {/* Mobile Navigation */}
         {mobileMenuOpen && (
-          <div className="md:hidden pb-4 space-y-2">
+          <div className="md:hidden pb-4 space-y-1">
             {navItems.map(item => (
               <button
                 key={item.id}
@@ -108,13 +166,12 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMen
                   setPage(item.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`w-full px-4 py-3 rounded-md transition-colors flex items-center space-x-3 ${
-                  currentPage === item.id 
-                    ? 'bg-emerald-600 text-white' 
-                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                className={`w-full px-4 py-3 rounded-lg text-sm font-medium transition-all ${
+                  currentPage === item.id
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'text-gray-600 hover:bg-gray-50'
                 }`}
               >
-                <item.icon className="w-5 h-5" />
                 <span>{item.label}</span>
               </button>
             ))}
@@ -127,54 +184,73 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMen
 
 // Home Page
 const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
+  const [scrollY, setScrollY] = React.useState(0);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setScrollY(window.scrollY);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Calculate parallax values
+  const heroHeight = 800;
+  const scrollPercent = Math.min(scrollY / heroHeight, 1);
+  const scale = Math.max(1 - scrollPercent * 0.3, 0.7);
+  // Slower fade out for title - reduced from 1.5 to 0.8
+  const opacity = Math.max(1 - scrollPercent * 0.8, 0);
+
   return (
     <div>
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-emerald-900 via-stone-800 to-stone-900 text-white">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40"></div>
-        
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 md:py-40">
-          <div className="max-w-3xl">
-            <div className="flex items-center space-x-3 mb-6">
-              <Leaf className="w-12 h-12 text-emerald-400" />
-              <span className="text-emerald-400 font-semibold text-lg">Georgia Tech VIP Program</span>
+      <section className="relative bg-white overflow-hidden" style={{ minHeight: '90vh' }}>
+        <div
+          className="relative max-w-6xl mx-auto px-6 lg:px-8 py-24 md:py-32"
+          style={{
+            transform: `scale(${scale})`,
+            opacity: opacity,
+            transformOrigin: 'center center',
+            willChange: 'transform, opacity'
+          }}
+        >
+          <div className="max-w-4xl mx-auto text-center">
+            <div className="inline-flex items-center px-5 py-2 bg-emerald-50 rounded-full mb-8">
+              <span className="text-emerald-700 font-medium text-sm">Chemical Equity VIP</span>
             </div>
-            <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+            <h1 className="text-5xl md:text-7xl font-bold mb-8 leading-tight text-gray-900 tracking-tight">
               Exploring Chemical Equity
             </h1>
-            <p className="text-xl text-stone-300 mb-8 leading-relaxed">
-              Our team investigates chronic chemical exposures in occupations that tangentially use chemicals—such as agriculture, transportation, and construction sectors—analyzing relationships between chemical exposure, socioeconomic factors and public health.
+            <p className="text-xl md:text-2xl text-gray-600 mb-12 leading-relaxed max-w-3xl mx-auto font-light">
+              A transdisciplinary project at the intersection of chemistry, public health, and advocacy—analyzing data to establish accurate understanding and identify calibrated risk management solutions.
             </p>
-            <div className="flex flex-wrap gap-4">
-              <button 
-                onClick={() => setPage('mission')}
-                className="px-8 py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-all transform hover:scale-105 shadow-lg"
-              >
-                Our Mission
-              </button>
-              <button 
-                onClick={() => setPage('publications')}
-                className="px-8 py-4 bg-stone-800 hover:bg-stone-700 text-white font-semibold rounded-lg transition-all border border-stone-600"
-              >
-                View Research
-              </button>
-            </div>
+          </div>
+        </div>
+
+        {/* Scroll Indicator Arrow */}
+        <div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 transition-opacity duration-500"
+          style={{ opacity: opacity }}
+        >
+          <div className="flex flex-col items-center animate-bounce">
+            <ChevronDown className="w-8 h-8 text-gray-400" />
           </div>
         </div>
       </section>
 
       {/* Quick Stats */}
-      <section className="bg-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="bg-white py-24">
+        <div className="max-w-6xl mx-auto px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { number: '37', label: 'Research Publications' },
-              { number: '21', label: 'Team Members' },
-              { number: '4', label: 'Research Teams' }
+              { number: '7', label: 'Recent Events' },
+              { number: '13', label: 'Active Team Members' },
+              { number: '6', label: 'Research Teams' }
             ].map((stat, i) => (
-              <div key={i} className="text-center p-8 bg-stone-50 rounded-xl border border-stone-200">
-                <div className="text-4xl font-bold text-emerald-700 mb-2">{stat.number}</div>
-                <div className="text-stone-600 font-medium">{stat.label}</div>
+              <div key={i} className="text-center p-10 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors">
+                <div className="text-5xl font-bold text-gray-900 mb-3">{stat.number}</div>
+                <div className="text-gray-600 font-medium text-lg">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -216,35 +292,31 @@ const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
 // Mission Page
 const MissionPage = () => {
   return (
-    <div className="py-20">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-12">
-          <h1 className="text-5xl font-bold mb-6 text-stone-900">Our Mission</h1>
-          <div className="w-24 h-1 bg-emerald-600 mb-8"></div>
-          <p className="text-xl text-stone-700 leading-relaxed">
+    <div className="py-24">
+      <div className="max-w-4xl mx-auto px-6 lg:px-8">
+        <div className="mb-16">
+          <h1 className="text-5xl md:text-6xl font-bold mb-8 text-gray-900 tracking-tight">Our Mission</h1>
+          <p className="text-xl md:text-2xl text-gray-600 leading-relaxed font-light">
             The Chemical Equity Initiative is a transdisciplinary project at the intersection of chemistry, public health & policies and advocacy. We analyze state and federal data, leveraging molecular understanding of chemical reactivity, physical properties, and toxicity profiles. We further investigate context-sensitive and disaggregated data to establish accurate understanding and identify calibrated risk management solutions.
           </p>
-          <p className="text-xl text-stone-700 leading-relaxed mt-4">
+          <p className="text-xl md:text-2xl text-gray-600 leading-relaxed font-light mt-6">
             Our results and studies are published in original research papers, with students as co-authors of the publications.
           </p>
         </div>
 
-        <div className="space-y-8">
-          <section className="bg-white p-8 rounded-xl border border-stone-200">
-            <h2 className="text-2xl font-bold mb-4 text-stone-900 flex items-center">
-              <Target className="w-6 h-6 mr-3 text-emerald-600" />
-              Goals
-            </h2>
-            <p className="text-stone-700 leading-relaxed mb-4">
+        <div className="space-y-12">
+          <section className="bg-gray-50 p-10 rounded-2xl">
+            <h2 className="text-3xl font-bold mb-6 text-gray-900">Goals</h2>
+            <p className="text-gray-700 leading-relaxed text-lg mb-4">
               The Chemical Equity VIP team analyzes state and federal data, leveraging molecular understanding of chemical reactivity, physical properties, and toxicity profiles. We study relationships between chemical exposure and economic, social, and racial backgrounds.
             </p>
-            <p className="text-stone-700 leading-relaxed">
+            <p className="text-gray-700 leading-relaxed text-lg">
               Results will be published in original research papers, with students serving as co-authors of the publications.
             </p>
           </section>
 
-          <section className="bg-white p-8 rounded-xl border border-stone-200">
-            <h2 className="text-2xl font-bold mb-4 text-stone-900">Key Questions We Address</h2>
+          <section>
+            <h2 className="text-3xl font-bold mb-8 text-gray-900">Key Questions We Address</h2>
             <div className="space-y-4">
               {[
                 'Is there equity and equitable protection to chemicals in non-scientific professions which tangentially use chemicals?',
@@ -254,35 +326,35 @@ const MissionPage = () => {
                 'Which safeguards and safety measures are currently in place to protect vulnerable workers with limited resources?',
                 'How can chemists and scientists effectively and actively support the broader public and workers\' awareness and safety in occupations which do not require technical trainings?'
               ].map((question, i) => (
-                <div key={i} className="flex">
-                  <div className="flex-shrink-0 w-2 h-2 bg-emerald-600 rounded-full mt-2 mr-4"></div>
-                  <p className="text-stone-700">{question}</p>
+                <div key={i} className="flex items-start py-3">
+                  <div className="flex-shrink-0 w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2.5 mr-4"></div>
+                  <p className="text-gray-700 text-lg">{question}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          <section className="bg-emerald-50 p-8 rounded-xl border border-emerald-200">
-            <h2 className="text-2xl font-bold mb-4 text-stone-900">Methods & Technologies</h2>
-            <div className="space-y-4">
+          <section className="bg-emerald-50 p-10 rounded-2xl">
+            <h2 className="text-3xl font-bold mb-8 text-gray-900">Methods & Technologies</h2>
+            <div className="space-y-6">
               <div>
-                <h3 className="font-bold text-stone-900 mb-2">Research Methods</h3>
-                <ul className="space-y-2 text-stone-700">
+                <h3 className="font-bold text-gray-900 mb-3 text-xl">Research Methods</h3>
+                <ul className="space-y-3 text-gray-700 text-lg">
                   <li className="flex items-start">
-                    <span className="text-emerald-600 mr-2">•</span>
+                    <span className="text-emerald-600 mr-3">•</span>
                     <span>Literature review</span>
                   </li>
                   <li className="flex items-start">
-                    <span className="text-emerald-600 mr-2">•</span>
+                    <span className="text-emerald-600 mr-3">•</span>
                     <span>Data mining of state and federal databases</span>
                   </li>
                 </ul>
               </div>
               <div>
-                <h3 className="font-bold text-stone-900 mb-2">Technologies</h3>
-                <ul className="space-y-2 text-stone-700">
+                <h3 className="font-bold text-gray-900 mb-3 text-xl">Technologies</h3>
+                <ul className="space-y-3 text-gray-700 text-lg">
                   <li className="flex items-start">
-                    <span className="text-emerald-600 mr-2">•</span>
+                    <span className="text-emerald-600 mr-3">•</span>
                     <span>Data analysis and visualization software (such as Tableau)</span>
                   </li>
                 </ul>
@@ -296,7 +368,12 @@ const MissionPage = () => {
 };
 
 // Team Page (People)
-const TeamPage = () => {
+interface TeamPageProps {
+  navigateToPersonDetail: (type: 'advisor' | 'student' | 'alumni', index: number) => void;
+}
+
+const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
+
   const advisors = [
     {
       name: 'Dr. Pamela Pollet',
@@ -318,10 +395,73 @@ const TeamPage = () => {
   const students = [
     {
       name: 'Steven Murley',
-      role: 'VIP Team Member',
-      bio: 'Full-stack developer on the website team. Bio in progress.',
+      role: 'Website Team',
+      bio: 'Full-stack developer. Bio in progress.',
       initials: 'SM',
       image: '/images/people/steven-murley.jpg'
+    },
+    // Atrazine Team
+    {
+      name: 'Gitanjali Pavuluri',
+      role: 'Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'GP'
+    },
+    {
+      name: 'Donovan Miller',
+      role: 'Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'DM'
+    },
+    {
+      name: 'Athena Moshonas-Apostolakos',
+      role: 'Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'AMA'
+    },
+    // BioLab Team
+    {
+      name: 'Noah Kampman',
+      role: 'BioLab Team',
+      bio: 'Bio in progress.',
+      initials: 'NK'
+    },
+    {
+      name: 'Eva Launay-Fallasse',
+      role: 'BioLab & Silicosis Teams',
+      bio: 'Bio in progress.',
+      initials: 'ELF'
+    },
+    {
+      name: 'Felisity Collins',
+      role: 'BioLab Team',
+      bio: 'Bio in progress.',
+      initials: 'FC'
+    },
+    {
+      name: 'Lillian Sharp',
+      role: 'BioLab & Silicosis Teams',
+      bio: 'Bio in progress.',
+      initials: 'LS'
+    },
+    // Silicosis Team
+    {
+      name: 'Tiffany Obuah',
+      role: 'Silicosis Team',
+      bio: 'Bio in progress.',
+      initials: 'TO'
+    },
+    {
+      name: 'Shade Famakinwa',
+      role: 'Silicosis Team',
+      bio: 'Bio in progress.',
+      initials: 'SF'
+    },
+    {
+      name: 'Rochelle Sun',
+      role: 'Silicosis Team',
+      bio: 'Bio in progress.',
+      initials: 'RS'
     }
   ];
 
@@ -334,55 +474,86 @@ const TeamPage = () => {
       image: '/images/people/diya-godavarti.jpg'
     },
     {
-      name: 'Manning Hunter',
-      role: 'Alumni',
+      name: 'Hunter J. Manning',
+      role: 'Alumni - Atrazine & Silicosis Teams',
       bio: 'Bio in progress.',
-      initials: 'MH',
+      initials: 'HM',
       image: '/images/people/manning-hunter.jpg'
+    },
+    {
+      name: 'Austen Monteith',
+      role: 'Alumni - Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'AM'
+    },
+    {
+      name: 'Sydney Moodie',
+      role: 'Alumni - Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'SM'
+    },
+    {
+      name: 'Mridula Kabilan',
+      role: 'Alumni - Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'MK'
+    },
+    {
+      name: 'Amartya Manda',
+      role: 'Alumni - Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'AM'
+    },
+    {
+      name: 'Isaiah Tanon',
+      role: 'Alumni - Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'IT'
+    },
+    {
+      name: 'Maggie Cong',
+      role: 'Alumni - Silicosis Team',
+      bio: 'Bio in progress.',
+      initials: 'MC'
     }
   ];
 
   return (
-    <div className="py-20 bg-stone-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold mb-6 text-stone-900">Our People</h1>
-          <div className="w-24 h-1 bg-emerald-600 mx-auto mb-8"></div>
-          <p className="text-xl text-stone-600 max-w-3xl mx-auto">
+    <div className="py-24 bg-white">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="text-center mb-20">
+          <h1 className="text-5xl md:text-6xl font-bold mb-6 text-gray-900 tracking-tight">Our People</h1>
+          <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto font-light">
             Meet the advisors and students working together to advance chemical equity research.
           </p>
         </div>
 
         {/* Advisors Section */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold mb-8 text-stone-900 text-center">Advisors</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className="mb-20">
+          <h2 className="text-3xl font-bold mb-10 text-gray-900 text-center">Advisors</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
             {advisors.map((advisor, i) => (
-              <div key={i} className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-shadow">
-                <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 h-48 flex items-center justify-center">
+              <div
+                key={i}
+                onClick={() => navigateToPersonDetail('advisor', i)}
+                className="bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all cursor-pointer group"
+              >
+                <div className="bg-gradient-to-br from-emerald-50 to-white p-8 flex items-center justify-center">
                   {'image' in advisor && advisor.image ? (
                     <img
                       src={advisor.image}
                       alt={advisor.name}
-                      className="w-32 h-32 rounded-full object-cover"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.style.display = 'none';
-                        target.nextElementSibling?.classList.remove('hidden');
-                      }}
+                      className="w-24 h-24 rounded-full object-cover shadow-md group-hover:scale-105 transition-transform"
                     />
-                  ) : null}
-                  <div className={`w-32 h-32 bg-emerald-600 rounded-full flex items-center justify-center text-white text-4xl font-bold ${'image' in advisor && advisor.image ? 'hidden' : ''}`}>
-                    {advisor.initials}
-                  </div>
+                  ) : (
+                    <div className="w-24 h-24 bg-emerald-500 rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-md group-hover:scale-105 transition-transform">
+                      {advisor.initials}
+                    </div>
+                  )}
                 </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold mb-1 text-stone-900">{advisor.name}</h3>
-                  <p className="text-emerald-700 font-semibold mb-2">{advisor.role}</p>
-                  <p className="text-stone-600 mb-3 text-sm">{advisor.department}</p>
-                  <a href={`mailto:${advisor.email}`} className="text-emerald-600 hover:text-emerald-700 text-sm break-all">
-                    {advisor.email}
-                  </a>
+                <div className="p-6 text-center">
+                  <h3 className="text-lg font-bold text-gray-900 mb-1">{advisor.name}</h3>
+                  <p className="text-sm text-emerald-600 font-medium">{advisor.role}</p>
                 </div>
               </div>
             ))}
@@ -390,68 +561,63 @@ const TeamPage = () => {
         </div>
 
         {/* Students Section */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold mb-8 text-stone-900 text-center">Students</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="mb-20">
+          <h2 className="text-3xl font-bold mb-10 text-gray-900 text-center">Students</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
             {students.map((student, i) => (
-              <div key={i} className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-shadow">
-                <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 h-48 flex items-center justify-center">
+              <div
+                key={i}
+                onClick={() => navigateToPersonDetail('student', i)}
+                className="bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all cursor-pointer group"
+              >
+                <div className="bg-gradient-to-br from-gray-50 to-white p-6 flex items-center justify-center">
                   {'image' in student && student.image ? (
                     <img
                       src={student.image}
                       alt={student.name}
-                      className="w-32 h-32 rounded-full object-cover"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.style.display = 'none';
-                        target.nextElementSibling?.classList.remove('hidden');
-                      }}
+                      className="w-20 h-20 rounded-full object-cover shadow-md group-hover:scale-105 transition-transform"
                     />
-                  ) : null}
-                  <div className={`w-32 h-32 bg-stone-400 rounded-full flex items-center justify-center text-white text-4xl font-bold ${'image' in student && student.image ? 'hidden' : ''}`}>
-                    {student.initials}
-                  </div>
+                  ) : (
+                    <div className="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md group-hover:scale-105 transition-transform">
+                      {student.initials}
+                    </div>
+                  )}
                 </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold mb-1 text-stone-900">{student.name}</h3>
-                  <p className="text-emerald-700 font-semibold mb-3">{student.role}</p>
-                  <p className="text-stone-600 leading-relaxed">{student.bio}</p>
+                <div className="p-4 text-center">
+                  <h3 className="text-sm font-bold text-gray-900 mb-1 line-clamp-2">{student.name}</h3>
+                  <p className="text-xs text-gray-500 font-medium line-clamp-1">{student.role}</p>
                 </div>
               </div>
             ))}
           </div>
-          <div className="mt-8 text-center">
-            <p className="text-stone-500 italic">More student profiles coming soon...</p>
-          </div>
         </div>
 
         {/* Alumni Section */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold mb-8 text-stone-900 text-center">Alumni</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="mb-20">
+          <h2 className="text-3xl font-bold mb-10 text-gray-900 text-center">Alumni</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
             {alumni.map((alum, i) => (
-              <div key={i} className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-shadow">
-                <div className="bg-gradient-to-br from-stone-100 to-stone-50 h-48 flex items-center justify-center">
+              <div
+                key={i}
+                onClick={() => navigateToPersonDetail('alumni', i)}
+                className="bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all cursor-pointer group"
+              >
+                <div className="bg-gradient-to-br from-gray-50 to-white p-6 flex items-center justify-center">
                   {alum.image ? (
                     <img
                       src={alum.image}
                       alt={alum.name}
-                      className="w-32 h-32 rounded-full object-cover"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.style.display = 'none';
-                        target.nextElementSibling?.classList.remove('hidden');
-                      }}
+                      className="w-20 h-20 rounded-full object-cover shadow-md group-hover:scale-105 transition-transform"
                     />
-                  ) : null}
-                  <div className={`w-32 h-32 bg-stone-400 rounded-full flex items-center justify-center text-white text-4xl font-bold ${alum.image ? 'hidden' : ''}`}>
-                    {alum.initials}
-                  </div>
+                  ) : (
+                    <div className="w-20 h-20 bg-gray-300 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md group-hover:scale-105 transition-transform">
+                      {alum.initials}
+                    </div>
+                  )}
                 </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold mb-1 text-stone-900">{alum.name}</h3>
-                  <p className="text-stone-500 font-semibold mb-3">{alum.role}</p>
-                  <p className="text-stone-600 leading-relaxed">{alum.bio}</p>
+                <div className="p-4 text-center">
+                  <h3 className="text-sm font-bold text-gray-900 mb-1 line-clamp-2">{alum.name}</h3>
+                  <p className="text-xs text-gray-500 font-medium line-clamp-1">{alum.role}</p>
                 </div>
               </div>
             ))}
@@ -459,17 +625,15 @@ const TeamPage = () => {
         </div>
 
         {/* Join Section */}
-        <div className="bg-white p-8 rounded-xl border border-stone-200">
-          <h2 className="text-2xl font-bold mb-4 text-stone-900 text-center">Join Our Team</h2>
-          <p className="text-center text-stone-600 mb-6 max-w-2xl mx-auto">
+        <div className="bg-gray-50 p-12 rounded-2xl text-center">
+          <h2 className="text-3xl font-bold mb-4 text-gray-900">Join Our Team</h2>
+          <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
             No preparation required! We welcome students from all majors interested in chemistry, public health, and social justice.
           </p>
-          <div className="text-center space-y-4">
-            <div className="bg-emerald-50 p-4 rounded-lg inline-block">
-              <p className="font-semibold text-stone-900 mb-2">Team Meetings</p>
-              <p className="text-stone-700">Full Team: Mondays 12:30-1:20 PM</p>
-              <p className="text-stone-600 text-sm">Subteam meetings scheduled after classes begin</p>
-            </div>
+          <div className="inline-block bg-white p-6 rounded-xl shadow-sm">
+            <p className="font-semibold text-gray-900 mb-2 text-lg">Team Meetings</p>
+            <p className="text-gray-700">Full Team: Mondays 12:30-1:20 PM</p>
+            <p className="text-gray-500 text-sm mt-1">Subteam meetings scheduled after classes begin</p>
           </div>
         </div>
       </div>
@@ -479,34 +643,66 @@ const TeamPage = () => {
 
 // Teams Page
 interface TeamsPageProps {
+  navigateToTeamDetail: (teamIndex: number) => void;
   setPage: (page: PageType) => void;
 }
 
-const TeamsPage: React.FC<TeamsPageProps> = ({ setPage }) => {
+const TeamsPage: React.FC<TeamsPageProps> = ({ navigateToTeamDetail, setPage }) => {
+
   const teams = [
     {
-      name: 'Website Team',
-      description: 'Developing and maintaining the Chemical Equity Initiative web presence',
-      focus: 'Web development, user experience, content management',
-      label: 'WEB'
-    },
-    {
-      name: 'Silicosis Team',
-      description: 'Researching silica exposure and silicosis in occupational settings',
-      focus: 'Silica dust exposure, respiratory health, worker protection',
-      label: 'SILICOSIS'
+      name: 'Atrazine Team',
+      description: 'Atrazine, a common herbicide banned in the European Union but widely used in the United States, is associated with toxicity and endocrine disruption. This team investigates the relationship between atrazine exposure and endocrine-related cancer incidence, focusing on the health and safety of agricultural workers who are in regular contact with atrazine.',
+      focus: 'Endocrine disruption, agricultural worker safety, health education',
+      label: 'ATRAZINE',
+      semesters: 3,
+      surveyLink: undefined,
+      image: '/images/team/Atrazine Team.png'
     },
     {
       name: 'BioLab Team',
-      description: 'Investigating chemical exposures in laboratory and biological research settings',
-      focus: 'Laboratory safety, biological hazards, exposure assessment',
-      label: 'BIOLAB'
+      description: 'Our team is investigating the chemical aftermath of the BioLabs fire in Conyers, Georgia. We\'re meeting stakeholders conducting air sampling around the county and learning about residents experiences to gather qualitative data.',
+      focus: 'Air quality sampling, community impact, qualitative research',
+      label: 'BIOLAB',
+      semesters: 1,
+      surveyLink: undefined,
+      image: '/images/team/BioLab Team.png'
     },
     {
-      name: 'Atrazine Team',
-      description: 'Studying atrazine herbicide exposure and its health implications',
-      focus: 'Pesticide exposure, agricultural workers, environmental health',
-      label: 'ATRAZINE'
+      name: 'Silicosis Team',
+      description: 'Our project focuses on silica exposure in the engineered stone workforce. We are working to educate and advocate for workers who may not know they are at risk of developing silicosis.',
+      focus: 'Engineered stone exposure, worker education, advocacy',
+      label: 'SILICOSIS',
+      semesters: 3,
+      surveyLink: 'https://gatech.co1.qualtrics.com/jfe/form/SV_0rG8gMSxg534Ufk',
+      image: '/images/team/Silicosis Team.png'
+    },
+    {
+      name: 'Modelling Chemicals Concentration in Confined Space',
+      description: 'Information coming soon - paper submission in progress.',
+      focus: 'Chemical modeling, confined spaces, concentration analysis',
+      label: 'MODELING',
+      semesters: undefined,
+      surveyLink: undefined,
+      image: undefined
+    },
+    {
+      name: 'Textile Team',
+      description: 'Information coming soon.',
+      focus: 'Textile industry, chemical exposure, worker safety',
+      label: 'TEXTILE',
+      semesters: undefined,
+      surveyLink: undefined,
+      image: undefined
+    },
+    {
+      name: 'Website Team',
+      description: 'Developing and maintaining the Chemical Equity Initiative web presence.',
+      focus: 'Web development, user experience, content management',
+      label: 'WEB',
+      semesters: undefined,
+      surveyLink: undefined,
+      image: '/images/team/Website Team.png'
     }
   ];
 
@@ -521,27 +717,81 @@ const TeamsPage: React.FC<TeamsPageProps> = ({ setPage }) => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {teams.map((team, i) => (
             <div
               key={i}
-              className="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-xl transition-all cursor-pointer transform hover:-translate-y-1"
+              onClick={() => navigateToTeamDetail(i)}
+              className="bg-white rounded-lg border border-stone-200 overflow-hidden hover:shadow-lg transition-all cursor-pointer hover:border-emerald-300"
             >
-              <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 h-32 flex items-center justify-center">
-                <div className="text-emerald-800 text-2xl font-bold tracking-wider">
-                  {team.label}
+              {team.image ? (
+                <div className="overflow-hidden">
+                  <img
+                    src={team.image}
+                    alt={team.name}
+                    className="w-full object-cover"
+                  />
                 </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-2xl font-bold mb-3 text-stone-900">{team.name}</h3>
-                <p className="text-stone-700 mb-4 leading-relaxed">{team.description}</p>
-                <div className="bg-emerald-50 p-4 rounded-lg">
-                  <p className="text-sm font-semibold text-emerald-900 mb-1">Focus Areas:</p>
-                  <p className="text-sm text-stone-700">{team.focus}</p>
+              ) : (
+                <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 h-64 flex items-center justify-center">
+                  <div className="text-emerald-700 text-xl font-bold tracking-wider">
+                    {team.label}
+                  </div>
                 </div>
+              )}
+              <div className="p-4">
+                <h3 className="text-lg font-bold text-stone-900 mb-1">{team.name}</h3>
+                {team.semesters && (
+                  <p className="text-xs text-stone-500 mb-2">{team.semesters} semester{team.semesters !== 1 ? 's' : ''}</p>
+                )}
+                <p className="text-sm text-stone-600 line-clamp-2">{team.description}</p>
+                <div className="mt-3 text-xs text-emerald-600 font-semibold">Click for details →</div>
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Recent Materials Section */}
+        <div className="mt-16">
+          <h2 className="text-3xl font-bold mb-8 text-stone-900 text-center">Recent Materials</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <a
+              href="/images/research/Silicosis Fall 24 Team Pamphlet (1).pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white rounded-xl p-8 hover:shadow-lg transition-all border border-stone-200 group"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                  Pamphlet
+                </span>
+                <BookOpen className="w-5 h-5 text-stone-400 group-hover:text-emerald-600 transition-colors" />
+              </div>
+              <h3 className="text-xl font-bold text-stone-900 mb-3 group-hover:text-emerald-600 transition-colors">
+                Silicosis Fall 2024 Team Pamphlet
+              </h3>
+              <p className="text-stone-600 mb-4">Educational pamphlet on silicosis risks in the engineered stone workforce.</p>
+              <p className="text-sm text-stone-500">Silicosis Team</p>
+            </a>
+            <a
+              href="/images/research/SILICOSIS POSTER.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white rounded-xl p-8 hover:shadow-lg transition-all border border-stone-200 group"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                  Poster
+                </span>
+                <BookOpen className="w-5 h-5 text-stone-400 group-hover:text-emerald-600 transition-colors" />
+              </div>
+              <h3 className="text-xl font-bold text-stone-900 mb-3 group-hover:text-emerald-600 transition-colors">
+                Silicosis Research Poster
+              </h3>
+              <p className="text-stone-600 mb-4">Research poster presenting findings on silica exposure and worker safety.</p>
+              <p className="text-sm text-stone-500">Silicosis Team</p>
+            </a>
+          </div>
         </div>
 
         <div className="mt-16 bg-white p-8 rounded-xl border border-stone-200">
@@ -565,58 +815,462 @@ const TeamsPage: React.FC<TeamsPageProps> = ({ setPage }) => {
 
 // Publications Page
 const PublicationsPage = () => {
+  const publications = [
+    {
+      title: 'Silicosis Fall 2024 Team Pamphlet',
+      description: 'Educational pamphlet on silicosis risks in the engineered stone workforce.',
+      team: 'Silicosis Team',
+      file: '/images/research/Silicosis Fall 24 Team Pamphlet (1).pdf',
+      type: 'Pamphlet'
+    },
+    {
+      title: 'Silicosis Research Poster',
+      description: 'Research poster presenting findings on silica exposure and worker safety.',
+      team: 'Silicosis Team',
+      file: '/images/research/SILICOSIS POSTER.pdf',
+      type: 'Poster'
+    }
+  ];
+
+  return (
+    <div className="py-24">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <div className="text-center mb-16">
+          <h1 className="text-5xl md:text-6xl font-bold mb-8 text-gray-900 tracking-tight">Recent Events</h1>
+          <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto font-light">
+            Our research on chemical equity and occupational exposure contributes to the scientific understanding of workplace safety and environmental justice.
+          </p>
+        </div>
+
+        {/* Published Research */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold mb-8 text-gray-900">Recent Work</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {publications.map((pub, i) => (
+              <a
+                key={i}
+                href={pub.file}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-white rounded-2xl p-8 hover:shadow-xl transition-all border border-gray-100 group"
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                    {pub.type}
+                  </span>
+                  <BookOpen className="w-5 h-5 text-gray-400 group-hover:text-emerald-600 transition-colors" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-emerald-600 transition-colors">
+                  {pub.title}
+                </h3>
+                <p className="text-gray-600 mb-4">{pub.description}</p>
+                <p className="text-sm text-gray-500">{pub.team}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {/* Research Focus */}
+        <div className="bg-gray-50 p-10 rounded-2xl">
+          <h2 className="text-3xl font-bold mb-6 text-gray-900">Current Research Focus</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-3">
+              <div className="flex items-start">
+                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2.5 mr-4 flex-shrink-0"></div>
+                <p className="text-gray-700 text-lg">Analysis of state and federal chemical exposure data</p>
+              </div>
+              <div className="flex items-start">
+                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2.5 mr-4 flex-shrink-0"></div>
+                <p className="text-gray-700 text-lg">Chemical toxicity profiling in agriculture, transportation, and construction</p>
+              </div>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-start">
+                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2.5 mr-4 flex-shrink-0"></div>
+                <p className="text-gray-700 text-lg">Equity analysis across economic, social, and racial backgrounds</p>
+              </div>
+              <div className="flex items-start">
+                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2.5 mr-4 flex-shrink-0"></div>
+                <p className="text-gray-700 text-lg">Evaluation of current worker protection legislation</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Contact */}
+        <div className="mt-12 bg-white p-8 rounded-2xl border border-gray-100 text-center">
+          <h2 className="text-2xl font-bold mb-4 text-gray-900">Get Involved</h2>
+          <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+            For inquiries about our research or collaboration opportunities, contact{' '}
+            <a href="mailto:pamela.pollet@chemistry.gatech.edu" className="text-emerald-600 hover:text-emerald-700 font-semibold">
+              Dr. Pamela Pollet
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Team Detail Page
+interface TeamDetailPageProps {
+  teamIndex: number;
+  setPage: (page: PageType) => void;
+}
+
+const TeamDetailPage: React.FC<TeamDetailPageProps> = ({ teamIndex, setPage }) => {
+  const teams = [
+    {
+      name: 'Atrazine Team',
+      description: 'Atrazine, a common herbicide banned in the European Union but widely used in the United States, is associated with toxicity and endocrine disruption. This team investigates the relationship between atrazine exposure and endocrine-related cancer incidence, focusing on the health and safety of agricultural workers who are in regular contact with atrazine.',
+      focus: 'Endocrine disruption, agricultural worker safety, health education',
+      label: 'ATRAZINE',
+      semesters: 3,
+      surveyLink: undefined,
+      image: '/images/team/Atrazine Team.png'
+    },
+    {
+      name: 'BioLab Team',
+      description: 'Our team is investigating the chemical aftermath of the BioLabs fire in Conyers, Georgia. We\'re meeting stakeholders conducting air sampling around the county and learning about residents experiences to gather qualitative data.',
+      focus: 'Air quality sampling, community impact, qualitative research',
+      label: 'BIOLAB',
+      semesters: 1,
+      surveyLink: undefined,
+      image: '/images/team/BioLab Team.png'
+    },
+    {
+      name: 'Silicosis Team',
+      description: 'Our project focuses on silica exposure in the engineered stone workforce. We are working to educate and advocate for workers who may not know they are at risk of developing silicosis.',
+      focus: 'Engineered stone exposure, worker education, advocacy',
+      label: 'SILICOSIS',
+      semesters: 3,
+      surveyLink: 'https://gatech.co1.qualtrics.com/jfe/form/SV_0rG8gMSxg534Ufk',
+      image: '/images/team/Silicosis Team.png'
+    },
+    {
+      name: 'Modelling Chemicals Concentration in Confined Space',
+      description: 'Information coming soon - paper submission in progress.',
+      focus: 'Chemical modeling, confined spaces, concentration analysis',
+      label: 'MODELING',
+      semesters: undefined,
+      surveyLink: undefined,
+      image: undefined
+    },
+    {
+      name: 'Textile Team',
+      description: 'Information coming soon.',
+      focus: 'Textile industry, chemical exposure, worker safety',
+      label: 'TEXTILE',
+      semesters: undefined,
+      surveyLink: undefined,
+      image: undefined
+    },
+    {
+      name: 'Website Team',
+      description: 'Developing and maintaining the Chemical Equity Initiative web presence.',
+      focus: 'Web development, user experience, content management',
+      label: 'WEB',
+      semesters: undefined,
+      surveyLink: undefined,
+      image: '/images/team/Website Team.png'
+    }
+  ];
+
+  const team = teams[teamIndex];
+
   return (
     <div className="py-20">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold mb-6 text-stone-900">Publications</h1>
-          <div className="w-24 h-1 bg-emerald-600 mx-auto mb-8"></div>
-          <p className="text-xl text-stone-600 max-w-3xl mx-auto">
-            Our research on chemical equity and occupational exposure will contribute to the scientific understanding of workplace safety and environmental justice.
-          </p>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Back button */}
+        <button
+          onClick={() => setPage('teams')}
+          className="mb-8 text-emerald-600 hover:text-emerald-700 font-semibold flex items-center"
+        >
+          ← Back to Teams
+        </button>
+
+        {/* Team Header */}
+        <div className="mb-12">
+          <h1 className="text-5xl font-bold mb-6 text-stone-900">{team.name}</h1>
+          <div className="w-24 h-1 bg-emerald-600 mb-8"></div>
+          {team.semesters && (
+            <p className="text-lg text-stone-600 mb-4">Active for {team.semesters} semester{team.semesters !== 1 ? 's' : ''}</p>
+          )}
         </div>
 
-        <div className="bg-white p-12 rounded-xl border border-stone-200 text-center">
-          <h2 className="text-3xl font-bold mb-4 text-stone-900">Research in Progress</h2>
-          <p className="text-lg text-stone-600 mb-6 max-w-2xl mx-auto">
-            Our team is actively conducting research on chronic chemical exposures in non-technical occupations. Publications are forthcoming, with student team members as co-authors.
-          </p>
-          <div className="bg-emerald-50 p-6 rounded-lg max-w-2xl mx-auto">
-            <h3 className="font-bold text-stone-900 mb-3">Current Research Focus</h3>
-            <ul className="text-left space-y-2 text-stone-700">
-              <li className="flex items-start">
-                <span className="text-emerald-600 mr-2">•</span>
-                <span>Analysis of state and federal chemical exposure data</span>
-              </li>
-              <li className="flex items-start">
-                <span className="text-emerald-600 mr-2">•</span>
-                <span>Chemical toxicity profiling in agriculture, transportation, and construction sectors</span>
-              </li>
-              <li className="flex items-start">
-                <span className="text-emerald-600 mr-2">•</span>
-                <span>Equity analysis across economic, social, and racial backgrounds</span>
-              </li>
-              <li className="flex items-start">
-                <span className="text-emerald-600 mr-2">•</span>
-                <span>Evaluation of current worker protection legislation</span>
-              </li>
-            </ul>
+        {/* Team Image */}
+        {team.image ? (
+          <div className="mb-12">
+            <img
+              src={team.image}
+              alt={team.name}
+              className="w-full object-cover"
+            />
           </div>
-        </div>
+        ) : (
+          <div className="mb-12 bg-gradient-to-br from-emerald-100 to-emerald-50 h-96 flex items-center justify-center">
+            <div className="text-emerald-700 text-6xl font-bold tracking-wider">
+              {team.label}
+            </div>
+          </div>
+        )}
 
-        <div className="mt-12 bg-emerald-50 p-8 rounded-xl border border-emerald-200">
-          <h2 className="text-2xl font-bold mb-4 text-stone-900 text-center">Stay Updated</h2>
-          <p className="text-center text-stone-700 mb-6">
-            Check back for updates on our research findings and forthcoming publications.
-          </p>
-          <div className="text-center">
-            <p className="text-stone-600">
-              For inquiries, contact{' '}
-              <a href="mailto:pamela.pollet@chemistry.gatech.edu" className="text-emerald-600 hover:text-emerald-700 font-semibold">
-                Dr. Pamela Pollet
+        {/* About Section */}
+        <div className="space-y-12">
+          <section>
+            <h2 className="text-2xl font-bold mb-4 text-stone-900">About</h2>
+            <p className="text-stone-700 leading-relaxed text-lg">{team.description}</p>
+          </section>
+
+          {/* Focus Areas */}
+          <section>
+            <h2 className="text-2xl font-bold mb-4 text-stone-900">Focus Areas</h2>
+            <p className="text-stone-700 text-lg">{team.focus}</p>
+          </section>
+
+          {/* Survey Link */}
+          {team.surveyLink && (
+            <section>
+              <h2 className="text-2xl font-bold mb-4 text-stone-900">Get Involved</h2>
+              <p className="text-stone-700 mb-4">Help us with our research by taking our team survey.</p>
+              <a
+                href={team.surveyLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
+              >
+                Take Team Survey
               </a>
-            </p>
-          </div>
+            </section>
+          )}
+
+          {/* Join Section */}
+          <section>
+            <h2 className="text-2xl font-bold mb-4 text-stone-900">Interested in Joining?</h2>
+            <p className="text-stone-700 mb-4">We welcome students from all majors. Subteam meetings are scheduled after classes begin.</p>
+            <button
+              onClick={() => setPage('team')}
+              className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
+            >
+              Meet the Team
+            </button>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Person Detail Page
+interface PersonDetailPageProps {
+  type: 'advisor' | 'student' | 'alumni';
+  index: number;
+  setPage: (page: PageType) => void;
+}
+
+const PersonDetailPage: React.FC<PersonDetailPageProps> = ({ type, index, setPage }) => {
+  const advisors = [
+    {
+      name: 'Dr. Pamela Pollet',
+      role: 'Faculty Advisor',
+      department: 'School of Chemistry and Biochemistry',
+      email: 'pamela.pollet@chemistry.gatech.edu',
+      initials: 'PP',
+      image: '/images/people/pamela-pollet.jpg'
+    },
+    {
+      name: 'Jenny Houlroyd',
+      role: 'Co-Advisor',
+      department: 'Safety, Health and Environmental Services',
+      email: 'jenny.houlroyd@innovate.gatech.edu',
+      initials: 'JH'
+    }
+  ];
+
+  const students = [
+    {
+      name: 'Steven Murley',
+      role: 'Website Team',
+      bio: 'Full-stack developer. Bio in progress.',
+      initials: 'SM',
+      image: '/images/people/steven-murley.jpg'
+    },
+    // Atrazine Team
+    {
+      name: 'Gitanjali Pavuluri',
+      role: 'Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'GP'
+    },
+    {
+      name: 'Donovan Miller',
+      role: 'Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'DM'
+    },
+    {
+      name: 'Athena Moshonas-Apostolakos',
+      role: 'Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'AMA'
+    },
+    // BioLab Team
+    {
+      name: 'Noah Kampman',
+      role: 'BioLab Team',
+      bio: 'Bio in progress.',
+      initials: 'NK'
+    },
+    {
+      name: 'Eva Launay-Fallasse',
+      role: 'BioLab & Silicosis Teams',
+      bio: 'Bio in progress.',
+      initials: 'ELF'
+    },
+    {
+      name: 'Felisity Collins',
+      role: 'BioLab Team',
+      bio: 'Bio in progress.',
+      initials: 'FC'
+    },
+    {
+      name: 'Lillian Sharp',
+      role: 'BioLab & Silicosis Teams',
+      bio: 'Bio in progress.',
+      initials: 'LS'
+    },
+    // Silicosis Team
+    {
+      name: 'Tiffany Obuah',
+      role: 'Silicosis Team',
+      bio: 'Bio in progress.',
+      initials: 'TO'
+    },
+    {
+      name: 'Shade Famakinwa',
+      role: 'Silicosis Team',
+      bio: 'Bio in progress.',
+      initials: 'SF'
+    },
+    {
+      name: 'Rochelle Sun',
+      role: 'Silicosis Team',
+      bio: 'Bio in progress.',
+      initials: 'RS'
+    }
+  ];
+
+  const alumni = [
+    {
+      name: 'Diya Godavarti',
+      role: 'Alumni',
+      bio: 'Bio in progress.',
+      initials: 'DG',
+      image: '/images/people/diya-godavarti.jpg'
+    },
+    {
+      name: 'Hunter J. Manning',
+      role: 'Alumni - Atrazine & Silicosis Teams',
+      bio: 'Bio in progress.',
+      initials: 'HM',
+      image: '/images/people/manning-hunter.jpg'
+    },
+    {
+      name: 'Austen Monteith',
+      role: 'Alumni - Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'AM'
+    },
+    {
+      name: 'Sydney Moodie',
+      role: 'Alumni - Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'SM'
+    },
+    {
+      name: 'Mridula Kabilan',
+      role: 'Alumni - Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'MK'
+    },
+    {
+      name: 'Amartya Manda',
+      role: 'Alumni - Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'AM'
+    },
+    {
+      name: 'Isaiah Tanon',
+      role: 'Alumni - Atrazine Team',
+      bio: 'Bio in progress.',
+      initials: 'IT'
+    },
+    {
+      name: 'Maggie Cong',
+      role: 'Alumni - Silicosis Team',
+      bio: 'Bio in progress.',
+      initials: 'MC'
+    }
+  ];
+
+  const person = type === 'advisor' ? advisors[index] : type === 'student' ? students[index] : alumni[index];
+  const hasImage = 'image' in person && person.image;
+
+  return (
+    <div className="py-20">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Back button */}
+        <button
+          onClick={() => setPage('team')}
+          className="mb-8 text-emerald-600 hover:text-emerald-700 font-semibold flex items-center"
+        >
+          ← Back to People
+        </button>
+
+        {/* Person Header with Image */}
+        <div className="mb-12 flex flex-col items-center text-center">
+          {hasImage ? (
+            <img
+              src={person.image}
+              alt={person.name}
+              className="w-48 h-48 rounded-full object-cover mb-6 shadow-lg"
+            />
+          ) : (
+            <div className={`w-48 h-48 ${type === 'alumni' ? 'bg-stone-400' : type === 'advisor' ? 'bg-emerald-600' : 'bg-stone-400'} rounded-full flex items-center justify-center text-white text-5xl font-bold mb-6 shadow-lg`}>
+              {person.initials}
+            </div>
+          )}
+          <h1 className="text-5xl font-bold text-stone-900 mb-4">{person.name}</h1>
+          <div className="w-24 h-1 bg-emerald-600 mb-6"></div>
+          <p className={`text-xl font-semibold mb-2 ${type === 'alumni' ? 'text-stone-500' : 'text-emerald-700'}`}>{person.role}</p>
+          {'department' in person && (
+            <p className="text-stone-600 text-lg">{person.department}</p>
+          )}
+        </div>
+
+        {/* Content Sections */}
+        <div className="space-y-12">
+          {/* Bio Section */}
+          {'bio' in person && (
+            <section>
+              <h2 className="text-2xl font-bold mb-4 text-stone-900">About</h2>
+              <p className="text-stone-700 leading-relaxed text-lg">{person.bio}</p>
+            </section>
+          )}
+
+          {/* Contact Section */}
+          {'email' in person && (
+            <section>
+              <h2 className="text-2xl font-bold mb-4 text-stone-900">Contact</h2>
+              <p className="text-stone-700 mb-4">Feel free to reach out via email.</p>
+              <a
+                href={`mailto:${person.email}`}
+                className="inline-block px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
+              >
+                Send Email
+              </a>
+            </section>
+          )}
         </div>
       </div>
     </div>
@@ -650,7 +1304,7 @@ const Footer: React.FC<FooterProps> = ({ setPage }) => {
                   onClick={() => setPage(page)}
                   className="block hover:text-emerald-400 transition-colors capitalize"
                 >
-                  {page === 'team' ? 'People' : page}
+                  {page === 'team' ? 'People' : page === 'publications' ? 'Recent Events' : page}
                 </button>
               ))}
             </div>
