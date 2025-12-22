@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Leaf, Users, BookOpen, Target, Menu, X, ChevronDown } from 'lucide-react';
 
 // Type definitions
-type PageType = 'home' | 'mission' | 'team' | 'teams' | 'publications' | 'team-detail' | 'person-detail';
+type PageType = 'home' | 'mission' | 'team' | 'teams' | 'publications' | 'partners' | 'team-detail' | 'person-detail';
 
 interface TeamDetailState {
   teamIndex: number;
@@ -63,6 +63,7 @@ const Router = () => {
     team: <TeamPage navigateToPersonDetail={navigateToPersonDetail} />,
     teams: <TeamsPage navigateToTeamDetail={navigateToTeamDetail} setPage={navigateToPage} />,
     publications: <PublicationsPage />,
+    partners: <PartnersPage />,
     'team-detail': teamDetailState ? <TeamDetailPage teamIndex={teamDetailState.teamIndex} setPage={navigateToPage} /> : <div>Loading...</div>,
     'person-detail': personDetailState ? <PersonDetailPage type={personDetailState.type} index={personDetailState.index} setPage={navigateToPage} /> : <div>Loading...</div>
   };
@@ -112,7 +113,8 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMen
     { id: 'mission', label: 'Mission', icon: Target },
     { id: 'team', label: 'People', icon: Users },
     { id: 'teams', label: 'Teams', icon: Users },
-    { id: 'publications', label: 'Recent Events', icon: BookOpen }
+    { id: 'publications', label: 'Recent Events', icon: BookOpen },
+    { id: 'partners', label: 'Partners', icon: Users }
   ];
 
   return (
@@ -225,6 +227,14 @@ const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
             <p className="text-xl md:text-2xl text-gray-600 mb-12 leading-relaxed max-w-3xl mx-auto font-light">
               A transdisciplinary project at the intersection of chemistry, public health, and advocacy—analyzing data to establish accurate understanding and identify calibrated risk management solutions.
             </p>
+            <div className="flex justify-center">
+              <button
+                onClick={() => setPage('teams')}
+                className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
+              >
+                Meet the Teams
+              </button>
+            </div>
           </div>
         </div>
 
@@ -381,14 +391,17 @@ const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
       department: 'School of Chemistry and Biochemistry',
       email: 'pamela.pollet@chemistry.gatech.edu',
       initials: 'PP',
-      image: '/images/people/pamela-pollet.jpg'
+      image: '/images/people/pamela-pollet.jpg',
+      profileLink: 'https://chemistry.gatech.edu/people/pamela-pollet',
+      bio: 'Faculty in the School of Chemistry and Biochemistry at Georgia Institute of Technology. Dr. Pollet\'s research focuses on green chemistry, chemical safety, and sustainability.'
     },
     {
-      name: 'Jenny Houlroyd',
+      name: 'Dr. Jenny Houlroyd',
       role: 'Co-Advisor',
       department: 'Safety, Health and Environmental Services',
       email: 'jenny.houlroyd@innovate.gatech.edu',
-      initials: 'JH'
+      initials: 'JH',
+      bio: 'Industrial Hygienist (CIH, DrPH) specializing in occupational health and safety, with extensive research on silicosis prevention and engineered stone exposure.'
     }
   ];
 
@@ -462,10 +475,37 @@ const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
       role: 'Silicosis Team',
       bio: 'Bio in progress.',
       initials: 'RS'
+    },
+    {
+      name: 'Diana Gonzalez',
+      role: 'Research Team',
+      bio: 'Diana is a second year CHBE major and currently doing research in the Prausnitz lab.',
+      initials: 'DG',
+      image: '/images/people/diana-gonzalez.jpeg'
+    },
+    {
+      name: 'John Pederson',
+      role: 'Research Mentor - Simulation Team',
+      bio: 'John is a graduate student in Prof. McDaniel group. His research interests are QM/MM methodology and multi-scale modeling of chemical systems. He is an inaugural member of the Chemical Equity Initiative and mentored students to model hazardous atmosphere in confined spaces.',
+      initials: 'JP',
+      image: '/images/people/john-pederson.jpg'
+    },
+    {
+      name: 'Waynell Simbafo',
+      role: 'Modeling Team',
+      bio: 'Bio in progress.',
+      initials: 'WS'
     }
   ];
 
   const alumni = [
+    {
+      name: 'Pranitha S Kaza',
+      role: 'Alumni - Textiles & Seamstress Team',
+      bio: 'Pranitha is currently a fourth-year undergraduate student at Georgia Tech (Class of 2026), majoring in Biochemistry with minors in Social Justice and Health & Medical Sciences. A member of VIP Chemical Equity for two years, she was on the Textiles & Seamstress Team looking into exploratory data suggesting higher incidence of mortality in seamstress populations due to breast and pulmonary cancers. Her professional interests are public health policy, women\'s health equity, and environmental health.',
+      initials: 'PSK',
+      image: '/images/people/pranitha-kaza.png'
+    },
     {
       name: 'Diya Godavarti',
       role: 'Alumni',
@@ -678,13 +718,13 @@ const TeamsPage: React.FC<TeamsPageProps> = ({ navigateToTeamDetail, setPage }) 
       image: '/images/team/Silicosis Team.png'
     },
     {
-      name: 'Modelling Chemicals Concentration in Confined Space',
-      description: 'Information coming soon - paper submission in progress.',
-      focus: 'Chemical modeling, confined spaces, concentration analysis',
+      name: 'Modeling Time-Dependent Chemical Concentrations in Confined Spaces',
+      description: 'This team focuses on modeling time-dependent chemical concentrations in confined spaces for general safety applications. Their manuscript "Modeling Time-Dependent Chemical Concentrations in Confined Spaces for General Safety Applications" is currently in submission to the ACS journal Chemical Health and Safety. Team members: John Pederson (Research Mentor), Diya Godavarti, and Waynell Simbafo.',
+      focus: 'Chemical modeling, confined spaces, time-dependent concentration analysis, safety applications',
       label: 'MODELING',
       semesters: undefined,
       surveyLink: undefined,
-      image: undefined
+      image: '/images/research/Modelling team Image.jpg'
     },
     {
       name: 'Textile Team',
@@ -815,93 +855,277 @@ const TeamsPage: React.FC<TeamsPageProps> = ({ navigateToTeamDetail, setPage }) 
 
 // Publications Page
 const PublicationsPage = () => {
-  const publications = [
-    {
-      title: 'Silicosis Fall 2024 Team Pamphlet',
-      description: 'Educational pamphlet on silicosis risks in the engineered stone workforce.',
-      team: 'Silicosis Team',
-      file: '/images/research/Silicosis Fall 24 Team Pamphlet (1).pdf',
-      type: 'Pamphlet'
-    },
-    {
-      title: 'Silicosis Research Poster',
-      description: 'Research poster presenting findings on silica exposure and worker safety.',
-      team: 'Silicosis Team',
-      file: '/images/research/SILICOSIS POSTER.pdf',
-      type: 'Poster'
-    }
-  ];
-
   return (
-    <div className="py-24">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+    <div className="py-24 bg-white">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-6xl font-bold mb-8 text-gray-900 tracking-tight">Recent Events</h1>
+          <h1 className="text-5xl md:text-6xl font-bold mb-8 text-gray-900 tracking-tight">Publications & Research</h1>
           <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto font-light">
             Our research on chemical equity and occupational exposure contributes to the scientific understanding of workplace safety and environmental justice.
           </p>
         </div>
 
-        {/* Published Research */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-bold mb-8 text-gray-900">Recent Work</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {publications.map((pub, i) => (
-              <a
-                key={i}
-                href={pub.file}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white rounded-2xl p-8 hover:shadow-xl transition-all border border-gray-100 group"
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
-                    {pub.type}
-                  </span>
-                  <BookOpen className="w-5 h-5 text-gray-400 group-hover:text-emerald-600 transition-colors" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-emerald-600 transition-colors">
-                  {pub.title}
-                </h3>
-                <p className="text-gray-600 mb-4">{pub.description}</p>
-                <p className="text-sm text-gray-500">{pub.team}</p>
-              </a>
-            ))}
+        {/* Featured Special Issue */}
+        <div className="mb-20">
+          <div className="bg-gradient-to-br from-emerald-50 to-white rounded-2xl p-10 border border-emerald-100 shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+              <div>
+                <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full mb-4 inline-block">
+                  FEATURED SPECIAL ISSUE
+                </span>
+                <h2 className="text-3xl font-bold mb-4 text-gray-900">The Chemical Exposure Multiverse</h2>
+                <p className="text-gray-700 text-lg mb-4">
+                  A special issue in ACS Chemical Health & Safety edited by Dr. Pamela Pollet, exploring chemical hazards through multidisciplinary insight.
+                </p>
+                <p className="text-gray-600 mb-6">
+                  <strong>Cover Art:</strong> Designed by Maggie Cong, VIP Chemical Equity Alumni
+                </p>
+                <a
+                  href="https://pubs.acs.org/page/achsc5/vi/chemical-exposure-multiverse"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
+                >
+                  View Special Issue
+                </a>
+              </div>
+              <div className="flex justify-center">
+                <img
+                  src="/images/research/achsc5.2025.32.issue-5.largecover.jpg"
+                  alt="The Chemical Exposure Multiverse Cover Art by Maggie Cong"
+                  className="rounded-xl shadow-xl max-w-sm w-full"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Research Focus */}
-        <div className="bg-gray-50 p-10 rounded-2xl">
-          <h2 className="text-3xl font-bold mb-6 text-gray-900">Current Research Focus</h2>
+        {/* Recent Team Materials */}
+        <div className="mb-20">
+          <h2 className="text-3xl font-bold mb-8 text-gray-900">Recent Team Materials</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-3">
-              <div className="flex items-start">
-                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2.5 mr-4 flex-shrink-0"></div>
-                <p className="text-gray-700 text-lg">Analysis of state and federal chemical exposure data</p>
+            <a
+              href="/images/research/Silicosis Fall 24 Team Pamphlet (1).pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white rounded-2xl p-8 hover:shadow-xl transition-all border border-gray-100 group"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                  Pamphlet
+                </span>
+                <BookOpen className="w-5 h-5 text-gray-400 group-hover:text-emerald-600 transition-colors" />
               </div>
-              <div className="flex items-start">
-                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2.5 mr-4 flex-shrink-0"></div>
-                <p className="text-gray-700 text-lg">Chemical toxicity profiling in agriculture, transportation, and construction</p>
+              <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-emerald-600 transition-colors">
+                Silicosis Fall 2024 Team Pamphlet
+              </h3>
+              <p className="text-gray-600 mb-4">Educational pamphlet on silicosis risks in the engineered stone workforce.</p>
+              <p className="text-sm text-gray-500">Silicosis Team</p>
+            </a>
+            <a
+              href="/images/research/SILICOSIS POSTER.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white rounded-2xl p-8 hover:shadow-xl transition-all border border-gray-100 group"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                  Poster
+                </span>
+                <BookOpen className="w-5 h-5 text-gray-400 group-hover:text-emerald-600 transition-colors" />
               </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-emerald-600 transition-colors">
+                Silicosis Research Poster
+              </h3>
+              <p className="text-gray-600 mb-4">Research poster presenting findings on silica exposure and worker safety.</p>
+              <p className="text-sm text-gray-500">Silicosis Team</p>
+            </a>
+          </div>
+        </div>
+
+        {/* Modeling Team Research */}
+        <div className="mb-20">
+          <h2 className="text-3xl font-bold mb-8 text-gray-900">Modeling Team Research</h2>
+          <div className="bg-white rounded-2xl p-8 border border-gray-100">
+            <h3 className="text-2xl font-bold text-gray-900 mb-4">
+              Modeling Time-Dependent Chemical Concentrations in Confined Spaces for General Safety Applications
+            </h3>
+            <p className="text-gray-700 mb-4">
+              <strong>Status:</strong> In submission to ACS Chemical Health & Safety
+            </p>
+            <p className="text-gray-600 mb-6">
+              <strong>Team:</strong> John Pederson, Diya Godavarti, Waynell Simbafo
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <img
+                src="/images/research/Modelling team Image.jpg"
+                alt="Modeling Team Research Figure 1"
+                className="rounded-lg shadow-md w-full"
+              />
+              <img
+                src="/images/research/Picture2-modelling team.jpg"
+                alt="Modeling Team Research Figure 2"
+                className="rounded-lg shadow-md w-full"
+              />
             </div>
-            <div className="space-y-3">
-              <div className="flex items-start">
-                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2.5 mr-4 flex-shrink-0"></div>
-                <p className="text-gray-700 text-lg">Equity analysis across economic, social, and racial backgrounds</p>
-              </div>
-              <div className="flex items-start">
-                <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2.5 mr-4 flex-shrink-0"></div>
-                <p className="text-gray-700 text-lg">Evaluation of current worker protection legislation</p>
-              </div>
+          </div>
+        </div>
+
+        {/* Selected Publications - Dr. Pollet */}
+        <div className="mb-20">
+          <h2 className="text-3xl font-bold mb-4 text-gray-900">Selected Publications</h2>
+          <p className="text-gray-600 mb-8">Pertinent to chemical safety and sustainability</p>
+
+          <div className="bg-gray-50 rounded-2xl p-8">
+            <h3 className="text-2xl font-bold text-gray-900 mb-6">Dr. Pamela Pollet</h3>
+            <a href="https://chemistry.gatech.edu/people/pamela-pollet" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700 font-semibold mb-6 inline-block">
+              View Faculty Profile →
+            </a>
+            <div className="space-y-4 text-gray-700">
+              <p className="leading-relaxed">
+                Pollet, P.*; Godavarti, D. R.; Launay-Fallasse, E.M.; Manning, H.J. ; Sharp, L.G. "Chemical Exposure and Equity", The Wicked Problem Teaching Toolkit Project, 2025, In Press.
+              </p>
+              <p className="leading-relaxed">
+                Pollet, P. * "The Chemical Exposure Multiverse: Navigating Chemical Hazards through Multidisciplinary Insight", <em>ACS Chem. Health Saf.</em>, 2025, 32, 5, 530–531.
+              </p>
+              <p className="leading-relaxed">
+                Pollet, P.*, Beuzard, J. "The Chemical Exposure Multiverse: A Call for Papers that Provide Accurate Toxicity and Exposure Data in the Laboratory and Beyond", <em>ACS Chem. Health Saf.</em> 2024, 31, 4, 268–269.
+              </p>
+              <p className="leading-relaxed">
+                Pollet, P.*; Cunefare; K.A.; Davis; D.J.; Lisk, R.; Nair, S.; Alford, T., "Academia–Industry Partnership for R&D Safety Culture: The Partners in Lab Safety (PALS) Initiative", <em>ACS Chemical Health & Safety</em>, 2022, 29, 1, 79-86.
+              </p>
+              <p className="leading-relaxed">
+                Zhang, S.; Xu, R.; Zhu, H.; Kern, R. E. B.; Spillman, M. G.; Chen, Ev. S.; Deng, Y.; Shen, S.; Kwag, S.; Clayton, E. A.; Mendelsohn, M. M.; Ozturk, A. N.; Burnham, A. E.; Erlinger, G. M.; Pederson, J. P.; Gelbaum, C.; Liotta, C.L.; Pollet, P.* "Reaction of Diphenyldiazomethane with Benzoic Acids in Batch and Continuous Flow", <em>Journal of Chemical Education</em>, 2021, 98, 2, 469-477.
+              </p>
+              <p className="leading-relaxed">
+                P. Pollet*, S. Samanta, R. Apkarian, L. Gelbaum, J. Leisen, J, C. Kitchens, K. Griffith, K. Richman, C.A. Eckert, C. Liotta*. "CO2 Promoted Gel Formation of Hydrazine, Monomethylhydrazine, and Ethylenediamine: Structures and Properties". Invited contribution for Special edition, <em>IEC& Research</em>, 2019, 58(50), 22652-22662.
+              </p>
+              <p className="leading-relaxed">
+                Huang Y.; Ureña-Benavides E. E.; Boigny A. J.; Campbell Z. S.; Mohammed F.; Pollet P.; Fisk J. S.; Holden B.; Eckert C. A.; Liotta C. L., "Butadiene sulfone as 'volatile', recyclable dipolar, aprotic solvent for conducting substitution and cycloaddition reactions", <em>Sustainable Chemical Processes</em>, 2015, 3, 1-10.
+              </p>
+              <p className="leading-relaxed">
+                P. Pollet, E.A. Davey, E. E. Urena Benavides, C. A. Eckert, C. L. Liotta, "Solvents for Green and Sustainable Chemical Processes", Invited Manuscript, <em>Green Chemistry</em>, 2014, 16, 1034-1055.
+              </p>
+              <p className="leading-relaxed">
+                P. Pollet; C. Eckert, C.Liotta, "Switchable Solvents", <em>Chem. Sci.</em>, 2011, 2 (4), 609 – 614.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Selected Publications - Dr. Houlroyd */}
+        <div className="mb-20">
+          <div className="bg-gray-50 rounded-2xl p-8">
+            <h3 className="text-2xl font-bold text-gray-900 mb-6">Dr. Jenny Houlroyd</h3>
+            <div className="space-y-4 text-gray-700">
+              <p className="leading-relaxed">
+                Soo, J.-C.; Houlroyd, J.; Warren, H.; Philpot, B. J.; Castillo, S. Respirable dust and respirable crystalline silica exposures among workers at stone countertop fabrication shops in Georgia from 2017 through 2023. <em>Annals of Work Exposures and Health</em> 2025. DOI: 10.1093/annweh/wxaf014.
+              </p>
+              <p className="leading-relaxed">
+                Fazio, J. C.; Viragh, K.; Houlroyd, J.; Gandhi, S. A. A review of silicosis and other silica-related diseases in the engineered stone countertop processing industry. <em>Journal of Occupational Medicine and Toxicology</em> 2025, 20 (1), 9. DOI: 10.1186/s12995-025-00455-8.
+              </p>
+              <p className="leading-relaxed">
+                Houlroyd, J., "What can hidden injuries tell us about workplace safety? With Jenny Houlroyd." <em>The Illusion of Safety Podcast</em> <a href="https://podcasts.apple.com/us/podcast/what-can-hidden-injuries-tell-us-about-workplace-safety/id1700162201?i=1000730417265" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700">Listen →</a>, October 6, 2025.
+              </p>
+              <p className="leading-relaxed">
+                Qi, C, Meriaux, M., Philpot, B., Castillo, S., Houlroyd, J., "Let's Talk Engineering Controls." Second Meeting of the Georgia Silica Working Group. August 18, 2025. <a href="https://youtu.be/3ORcvUBXGlg?si=q93-dcTyZ7B4PAfs" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700">Watch →</a>
+              </p>
+              <p className="leading-relaxed">
+                "Testimony to the OSHSB Board Meeting: Respirable Dust and Respirable Crystalline Silica Among Workers at Stone Countertop Fabrication Shops in Georgia (2017 through 2023)." OSH Standards Board. Session: Occupational Exposure to Respirable Crystalline Silica. December 19, 2024. <a href="https://videobookcase.org/oshsb/2024-12-19/" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700">Watch →</a>
+              </p>
+              <p className="leading-relaxed">
+                Houlroyd, J., Soo, J., Lavender, A., Santiago, M., Bankert, M., Gandhi, S., Patrick-Mudd, L., Abraham, J., Fortner, A., Harvey, R., Philpot, B. "Preventing Silicosis among Artificial Stone Countertop Fabricators." Working Group Kick-off Conference at Georgia Institute of Technology. Atlanta, GA, October 10, 2024.
+              </p>
+              <p className="leading-relaxed">
+                Gandhi, S., Houlroyd, J., Vergara, X., "Issues in Screening, Diagnosis, and Workplace Controls." Preventing Silicosis: An Ancient Disease in Modern Times. Symposia at UCLA. May 16, 2024. <a href="https://coeh.ph.ucla.edu/symposia/preventing-silicosis/" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700">Learn More →</a>
+              </p>
+              <p className="leading-relaxed">
+                Houlroyd, J. "Emerging Industrial Hygiene Challenges: An In-Depth Analysis of the Growing Outbreak of Silicosis Among Engineered Stone Fabricators and Other Topics." Carolinas AIHA Winter Conference, PDC presentation. March 7, 2024.
+              </p>
+              <p className="leading-relaxed">
+                Philpot, B., Houlroyd, J., Ainslie, V., Hendry, B., Castillo, S., Warren, H., Eck, C., "Stop silicosis for ever—a health training program for workers in the cut stone industry." American Public Health Association Annual Meeting and Expo, Atlanta, GA., November 14, 2023.
+              </p>
+              <p className="leading-relaxed">
+                Houlroyd, J., Philpot, B., Ainslie, V., Hendry, B., Castillo, S., Warren, H., Eck, C., "Exposure to respirable crystalline silica from engineered stone." Poster Presentation, American Public Health Association Annual Meeting and Expo, Atlanta, GA., November 12, 2023.
+              </p>
+              <p className="leading-relaxed">
+                Houlroyd, J. "The Emergence of Silicosis Among Stone Countertop Fabricators: A Call to Action." The Midwest Center for Occupational Health and Safety Webinar Series. University of Minnesota. October 10, 2023. <a href="https://www.sph.umn.edu/event/the-emergence-of-silicosis-among-stone-countertop-fabricators-a-call-to-action/" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700">Learn More →</a>
+              </p>
+              <p className="leading-relaxed">
+                Houlroyd, J. "Engineered Stone, Silica, and the Precautionary Principle." <em>SynergistNOW Blog Post</em>, American Industrial Hygiene Association. May 18, 2023. <a href="https://www.aiha.org/blog/engineered-stone-silica-and-the-precautionary-principle" target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700">Read →</a>
+              </p>
             </div>
           </div>
         </div>
 
         {/* Contact */}
-        <div className="mt-12 bg-white p-8 rounded-2xl border border-gray-100 text-center">
+        <div className="bg-white p-8 rounded-2xl border border-gray-100 text-center">
           <h2 className="text-2xl font-bold mb-4 text-gray-900">Get Involved</h2>
           <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
             For inquiries about our research or collaboration opportunities, contact{' '}
+            <a href="mailto:pamela.pollet@chemistry.gatech.edu" className="text-emerald-600 hover:text-emerald-700 font-semibold">
+              Dr. Pamela Pollet
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Partners Page
+const PartnersPage = () => {
+  return (
+    <div className="py-24">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <div className="text-center mb-16">
+          <h1 className="text-5xl md:text-6xl font-bold mb-8 text-gray-900 tracking-tight">Our Partners</h1>
+          <p className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto font-light">
+            Collaboration and support from our partners make our research possible.
+          </p>
+        </div>
+
+        {/* Partners Section */}
+        <div className="mb-16">
+          <div className="bg-white rounded-2xl p-10 border border-gray-100 shadow-sm">
+            <h2 className="text-3xl font-bold mb-6 text-gray-900">Georgia Tech Center for Teaching & Learning</h2>
+            <p className="text-gray-700 text-lg leading-relaxed mb-6">
+              We are grateful for the support of the Georgia Tech Center for Teaching & Learning, which has been instrumental in advancing our educational initiatives and research projects.
+            </p>
+            <div className="bg-emerald-50 p-6 rounded-xl">
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Grant Support</h3>
+              <p className="text-gray-700 text-lg">
+                This work is supported by the <strong>2024 Undergraduate Sustainability Education Innovation Grant</strong> from the Georgia Tech Center for Teaching & Learning.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Resources Section */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold mb-8 text-gray-900">Resources & Media</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white rounded-2xl p-8 hover:shadow-xl transition-all border border-gray-100">
+              <div className="flex items-start justify-between mb-4">
+                <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                  Podcast
+                </span>
+                <BookOpen className="w-5 h-5 text-gray-400" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">
+                BioLab Fire Investigation Podcast
+              </h3>
+              <p className="text-gray-600 mb-4">Interview with Pam Kirkland discussing the BioLab fire investigation and its impact on the community.</p>
+              <p className="text-sm text-gray-500">Coming soon</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Contact */}
+        <div className="bg-white p-8 rounded-2xl border border-gray-100 text-center">
+          <h2 className="text-2xl font-bold mb-4 text-gray-900">Interested in Partnering?</h2>
+          <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+            For partnership and collaboration opportunities, contact{' '}
             <a href="mailto:pamela.pollet@chemistry.gatech.edu" className="text-emerald-600 hover:text-emerald-700 font-semibold">
               Dr. Pamela Pollet
             </a>
@@ -948,13 +1172,13 @@ const TeamDetailPage: React.FC<TeamDetailPageProps> = ({ teamIndex, setPage }) =
       image: '/images/team/Silicosis Team.png'
     },
     {
-      name: 'Modelling Chemicals Concentration in Confined Space',
-      description: 'Information coming soon - paper submission in progress.',
-      focus: 'Chemical modeling, confined spaces, concentration analysis',
+      name: 'Modeling Time-Dependent Chemical Concentrations in Confined Spaces',
+      description: 'This team focuses on modeling time-dependent chemical concentrations in confined spaces for general safety applications. Their manuscript "Modeling Time-Dependent Chemical Concentrations in Confined Spaces for General Safety Applications" is currently in submission to the ACS journal Chemical Health and Safety. Team members: John Pederson (Research Mentor), Diya Godavarti, and Waynell Simbafo.',
+      focus: 'Chemical modeling, confined spaces, time-dependent concentration analysis, safety applications',
       label: 'MODELING',
       semesters: undefined,
       surveyLink: undefined,
-      image: undefined
+      image: '/images/research/Modelling team Image.jpg'
     },
     {
       name: 'Textile Team',
@@ -1076,14 +1300,17 @@ const PersonDetailPage: React.FC<PersonDetailPageProps> = ({ type, index, setPag
       department: 'School of Chemistry and Biochemistry',
       email: 'pamela.pollet@chemistry.gatech.edu',
       initials: 'PP',
-      image: '/images/people/pamela-pollet.jpg'
+      image: '/images/people/pamela-pollet.jpg',
+      profileLink: 'https://chemistry.gatech.edu/people/pamela-pollet',
+      bio: 'Faculty in the School of Chemistry and Biochemistry at Georgia Institute of Technology. Dr. Pollet\'s research focuses on green chemistry, chemical safety, and sustainability.'
     },
     {
-      name: 'Jenny Houlroyd',
+      name: 'Dr. Jenny Houlroyd',
       role: 'Co-Advisor',
       department: 'Safety, Health and Environmental Services',
       email: 'jenny.houlroyd@innovate.gatech.edu',
-      initials: 'JH'
+      initials: 'JH',
+      bio: 'Industrial Hygienist (CIH, DrPH) specializing in occupational health and safety, with extensive research on silicosis prevention and engineered stone exposure.'
     }
   ];
 
@@ -1157,10 +1384,37 @@ const PersonDetailPage: React.FC<PersonDetailPageProps> = ({ type, index, setPag
       role: 'Silicosis Team',
       bio: 'Bio in progress.',
       initials: 'RS'
+    },
+    {
+      name: 'Diana Gonzalez',
+      role: 'Research Team',
+      bio: 'Diana is a second year CHBE major and currently doing research in the Prausnitz lab.',
+      initials: 'DG',
+      image: '/images/people/diana-gonzalez.jpeg'
+    },
+    {
+      name: 'John Pederson',
+      role: 'Research Mentor - Simulation Team',
+      bio: 'John is a graduate student in Prof. McDaniel group. His research interests are QM/MM methodology and multi-scale modeling of chemical systems. He is an inaugural member of the Chemical Equity Initiative and mentored students to model hazardous atmosphere in confined spaces.',
+      initials: 'JP',
+      image: '/images/people/john-pederson.jpg'
+    },
+    {
+      name: 'Waynell Simbafo',
+      role: 'Modeling Team',
+      bio: 'Bio in progress.',
+      initials: 'WS'
     }
   ];
 
   const alumni = [
+    {
+      name: 'Pranitha S Kaza',
+      role: 'Alumni - Textiles & Seamstress Team',
+      bio: 'Pranitha is currently a fourth-year undergraduate student at Georgia Tech (Class of 2026), majoring in Biochemistry with minors in Social Justice and Health & Medical Sciences. A member of VIP Chemical Equity for two years, she was on the Textiles & Seamstress Team looking into exploratory data suggesting higher incidence of mortality in seamstress populations due to breast and pulmonary cancers. Her professional interests are public health policy, women\'s health equity, and environmental health.',
+      initials: 'PSK',
+      image: '/images/people/pranitha-kaza.png'
+    },
     {
       name: 'Diya Godavarti',
       role: 'Alumni',
@@ -1243,34 +1497,49 @@ const PersonDetailPage: React.FC<PersonDetailPageProps> = ({ type, index, setPag
           <h1 className="text-5xl font-bold text-stone-900 mb-4">{person.name}</h1>
           <div className="w-24 h-1 bg-emerald-600 mb-6"></div>
           <p className={`text-xl font-semibold mb-2 ${type === 'alumni' ? 'text-stone-500' : 'text-emerald-700'}`}>{person.role}</p>
-          {'department' in person && (
-            <p className="text-stone-600 text-lg">{person.department}</p>
-          )}
+          {('department' in person && person.department) ? (
+            <p className="text-stone-600 text-lg">{person.department as string}</p>
+          ) : null}
         </div>
 
         {/* Content Sections */}
         <div className="space-y-12">
           {/* Bio Section */}
-          {'bio' in person && (
+          {('bio' in person && person.bio) ? (
             <section>
               <h2 className="text-2xl font-bold mb-4 text-stone-900">About</h2>
-              <p className="text-stone-700 leading-relaxed text-lg">{person.bio}</p>
+              <p className="text-stone-700 leading-relaxed text-lg">{person.bio as string}</p>
             </section>
-          )}
+          ) : null}
+
+          {/* Profile Link Section */}
+          {('profileLink' in person && person.profileLink) ? (
+            <section>
+              <h2 className="text-2xl font-bold mb-4 text-stone-900">Faculty Profile</h2>
+              <a
+                href={person.profileLink as string}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
+              >
+                View Full Profile
+              </a>
+            </section>
+          ) : null}
 
           {/* Contact Section */}
-          {'email' in person && (
+          {('email' in person) ? (
             <section>
               <h2 className="text-2xl font-bold mb-4 text-stone-900">Contact</h2>
               <p className="text-stone-700 mb-4">Feel free to reach out via email.</p>
               <a
-                href={`mailto:${person.email}`}
+                href={`mailto:${person.email as string}`}
                 className="inline-block px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
               >
                 Send Email
               </a>
             </section>
-          )}
+          ) : null}
         </div>
       </div>
     </div>
@@ -1298,7 +1567,7 @@ const Footer: React.FC<FooterProps> = ({ setPage }) => {
           <div>
             <h3 className="text-white font-bold mb-4">Quick Links</h3>
             <div className="space-y-2">
-              {(['home', 'mission', 'team', 'teams', 'publications'] as const).map((page) => (
+              {(['home', 'mission', 'team', 'teams', 'publications', 'partners'] as const).map((page) => (
                 <button
                   key={page}
                   onClick={() => setPage(page)}
