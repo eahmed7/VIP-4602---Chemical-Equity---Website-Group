@@ -1,93 +1,66 @@
 import React, { useState } from 'react';
+import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation, useParams } from 'react-router-dom';
 import { Leaf, Users, BookOpen, Target, Menu, X, ChevronDown } from 'lucide-react';
 
 // Type definitions
-type PageType = 'home' | 'mission' | 'team' | 'teams' | 'publications' | 'partners' | 'team-detail' | 'person-detail';
-
-interface TeamDetailState {
-  teamIndex: number;
-}
-
-interface PersonDetailState {
-  type: 'advisor' | 'student' | 'alumni';
-  index: number;
-}
-
 interface NavigationProps {
-  currentPage: PageType;
-  setPage: (page: PageType) => void;
   mobileMenuOpen: boolean;
   setMobileMenuOpen: (open: boolean) => void;
-  isHomePage?: boolean;
 }
 
-interface HomePageProps {
-  setPage: (page: PageType) => void;
-}
+// Main App Component with Router
+const App = () => {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
+  );
+};
 
-interface FooterProps {
-  setPage: (page: PageType) => void;
-}
+// Scroll to top on route change
+const ScrollToTop = () => {
+  const location = useLocation();
 
-// Simple Router Component
-const Router = () => {
-  const [currentPage, setCurrentPage] = useState<PageType>('home');
+  React.useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
+  return null;
+};
+
+// App Content with Navigation
+const AppContent = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [teamDetailState, setTeamDetailState] = useState<TeamDetailState | null>(null);
-  const [personDetailState, setPersonDetailState] = useState<PersonDetailState | null>(null);
-
-  const navigateToTeamDetail = (teamIndex: number) => {
-    setTeamDetailState({ teamIndex });
-    setCurrentPage('team-detail');
-    window.scrollTo(0, 0);
-  };
-
-  const navigateToPersonDetail = (type: 'advisor' | 'student' | 'alumni', index: number) => {
-    setPersonDetailState({ type, index });
-    setCurrentPage('person-detail');
-    window.scrollTo(0, 0);
-  };
-
-  const navigateToPage = (page: PageType) => {
-    if (page !== 'team-detail' && page !== 'person-detail') {
-      setTeamDetailState(null);
-      setPersonDetailState(null);
-    }
-    setCurrentPage(page);
-    window.scrollTo(0, 0);
-  };
-
-  const pages: Record<PageType, React.ReactNode> = {
-    home: <HomePage setPage={navigateToPage} />,
-    mission: <MissionPage />,
-    team: <TeamPage navigateToPersonDetail={navigateToPersonDetail} />,
-    teams: <TeamsPage navigateToTeamDetail={navigateToTeamDetail} setPage={navigateToPage} />,
-    publications: <PublicationsPage />,
-    partners: <PartnersPage />,
-    'team-detail': teamDetailState ? <TeamDetailPage teamIndex={teamDetailState.teamIndex} setPage={navigateToPage} /> : <div>Loading...</div>,
-    'person-detail': personDetailState ? <PersonDetailPage type={personDetailState.type} index={personDetailState.index} setPage={navigateToPage} /> : <div>Loading...</div>
-  };
 
   return (
     <div className="min-h-screen bg-white">
+      <ScrollToTop />
       <Navigation
-        currentPage={currentPage}
-        setPage={navigateToPage}
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
-        isHomePage={currentPage === 'home'}
       />
       <main>
-        {pages[currentPage]}
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/mission" element={<MissionPage />} />
+          <Route path="/team" element={<TeamPage />} />
+          <Route path="/team/:type/:index" element={<PersonDetailPage />} />
+          <Route path="/teams" element={<TeamsPage />} />
+          <Route path="/teams/:teamIndex" element={<TeamDetailPage />} />
+          <Route path="/publications" element={<PublicationsPage />} />
+          <Route path="/partners" element={<PartnersPage />} />
+        </Routes>
       </main>
-      <Footer setPage={navigateToPage} />
+      <Footer />
     </div>
   );
 };
 
 // Navigation Component
-const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMenuOpen, setMobileMenuOpen, isHomePage = false }) => {
+const Navigation: React.FC<NavigationProps> = ({ mobileMenuOpen, setMobileMenuOpen }) => {
   const [isVisible, setIsVisible] = React.useState(false);
+  const location = useLocation();
+  const isHomePage = location.pathname === '/';
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -108,13 +81,13 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMen
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isHomePage]);
 
-  const navItems: Array<{ id: PageType; label: string; icon: typeof Leaf }> = [
-    { id: 'home', label: 'Home', icon: Leaf },
-    { id: 'mission', label: 'Mission', icon: Target },
-    { id: 'team', label: 'People', icon: Users },
-    { id: 'teams', label: 'Teams', icon: Users },
-    { id: 'publications', label: 'Recent Events', icon: BookOpen },
-    { id: 'partners', label: 'Partners', icon: Users }
+  const navItems = [
+    { path: '/', label: 'Home', icon: Leaf },
+    { path: '/mission', label: 'Mission', icon: Target },
+    { path: '/team', label: 'People', icon: Users },
+    { path: '/teams', label: 'Teams', icon: Users },
+    { path: '/publications', label: 'Recent Events', icon: BookOpen },
+    { path: '/partners', label: 'Partners', icon: Users }
   ];
 
   return (
@@ -124,28 +97,28 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMen
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           {/* Logo */}
-          <button
-            onClick={() => setPage('home')}
+          <Link
+            to="/"
             className="flex items-center space-x-3 text-xl font-semibold hover:opacity-80 transition-opacity"
           >
             <Leaf className="w-7 h-7 text-emerald-500" />
             <span className="hidden sm:inline text-gray-900">Chemical Equity Initiative</span>
-          </button>
+          </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-2">
             {navItems.map(item => (
-              <button
-                key={item.id}
-                onClick={() => setPage(item.id)}
+              <Link
+                key={item.path}
+                to={item.path}
                 className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${
-                  currentPage === item.id
+                  location.pathname === item.path
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                 }`}
               >
                 <span>{item.label}</span>
-              </button>
+              </Link>
             ))}
           </div>
 
@@ -162,20 +135,18 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMen
         {mobileMenuOpen && (
           <div className="md:hidden pb-4 space-y-1">
             {navItems.map(item => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setPage(item.id);
-                  setMobileMenuOpen(false);
-                }}
-                className={`w-full px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                  currentPage === item.id
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`block w-full px-4 py-3 rounded-lg text-sm font-medium transition-all ${
+                  location.pathname === item.path
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'text-gray-600 hover:bg-gray-50'
                 }`}
               >
                 <span>{item.label}</span>
-              </button>
+              </Link>
             ))}
           </div>
         )}
@@ -185,7 +156,8 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage, setPage, mobileMen
 };
 
 // Home Page
-const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
+const HomePage = () => {
+  const navigate = useNavigate();
   const [scrollY, setScrollY] = React.useState(0);
 
   React.useEffect(() => {
@@ -229,7 +201,7 @@ const HomePage: React.FC<HomePageProps> = ({ setPage }) => {
             </p>
             <div className="flex justify-center">
               <button
-                onClick={() => setPage('teams')}
+                onClick={() => navigate('/teams')}
                 className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
               >
                 Meet the Teams
@@ -378,11 +350,7 @@ const MissionPage = () => {
 };
 
 // Team Page (People)
-interface TeamPageProps {
-  navigateToPersonDetail: (type: 'advisor' | 'student' | 'alumni', index: number) => void;
-}
-
-const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
+const TeamPage = () => {
 
   const advisors = [
     {
@@ -573,10 +541,10 @@ const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
           <h2 className="text-3xl font-bold mb-10 text-gray-900 text-center">Advisors</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
             {advisors.map((advisor, i) => (
-              <div
+              <Link
                 key={i}
-                onClick={() => navigateToPersonDetail('advisor', i)}
-                className="bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all cursor-pointer group"
+                to={`/team/advisor/${i}`}
+                className="bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all cursor-pointer group block"
               >
                 <div className="bg-gradient-to-br from-emerald-50 to-white p-8 flex items-center justify-center">
                   {'image' in advisor && advisor.image ? (
@@ -595,7 +563,7 @@ const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
                   <h3 className="text-lg font-bold text-gray-900 mb-1">{advisor.name}</h3>
                   <p className="text-sm text-emerald-600 font-medium">{advisor.role}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -605,10 +573,10 @@ const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
           <h2 className="text-3xl font-bold mb-10 text-gray-900 text-center">Students</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
             {students.map((student, i) => (
-              <div
+              <Link
                 key={i}
-                onClick={() => navigateToPersonDetail('student', i)}
-                className="bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all cursor-pointer group"
+                to={`/team/student/${i}`}
+                className="bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all cursor-pointer group block"
               >
                 <div className="bg-gradient-to-br from-gray-50 to-white p-6 flex items-center justify-center">
                   {'image' in student && student.image ? (
@@ -627,7 +595,7 @@ const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
                   <h3 className="text-sm font-bold text-gray-900 mb-1 line-clamp-2">{student.name}</h3>
                   <p className="text-xs text-gray-500 font-medium line-clamp-1">{student.role}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -637,10 +605,10 @@ const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
           <h2 className="text-3xl font-bold mb-10 text-gray-900 text-center">Alumni</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
             {alumni.map((alum, i) => (
-              <div
+              <Link
                 key={i}
-                onClick={() => navigateToPersonDetail('alumni', i)}
-                className="bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all cursor-pointer group"
+                to={`/team/alumni/${i}`}
+                className="bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all cursor-pointer group block"
               >
                 <div className="bg-gradient-to-br from-gray-50 to-white p-6 flex items-center justify-center">
                   {alum.image ? (
@@ -659,7 +627,7 @@ const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
                   <h3 className="text-sm font-bold text-gray-900 mb-1 line-clamp-2">{alum.name}</h3>
                   <p className="text-xs text-gray-500 font-medium line-clamp-1">{alum.role}</p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -682,12 +650,8 @@ const TeamPage: React.FC<TeamPageProps> = ({ navigateToPersonDetail }) => {
 };
 
 // Teams Page
-interface TeamsPageProps {
-  navigateToTeamDetail: (teamIndex: number) => void;
-  setPage: (page: PageType) => void;
-}
-
-const TeamsPage: React.FC<TeamsPageProps> = ({ navigateToTeamDetail, setPage }) => {
+const TeamsPage = () => {
+  const navigate = useNavigate();
 
   const teams = [
     {
@@ -759,10 +723,10 @@ const TeamsPage: React.FC<TeamsPageProps> = ({ navigateToTeamDetail, setPage }) 
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {teams.map((team, i) => (
-            <div
+            <Link
               key={i}
-              onClick={() => navigateToTeamDetail(i)}
-              className="bg-white rounded-lg border border-stone-200 overflow-hidden hover:shadow-lg transition-all cursor-pointer hover:border-emerald-300"
+              to={`/teams/${i}`}
+              className="bg-white rounded-lg border border-stone-200 overflow-hidden hover:shadow-lg transition-all cursor-pointer hover:border-emerald-300 block"
             >
               {team.image ? (
                 <div className="overflow-hidden">
@@ -787,7 +751,7 @@ const TeamsPage: React.FC<TeamsPageProps> = ({ navigateToTeamDetail, setPage }) 
                 <p className="text-sm text-stone-600 line-clamp-2">{team.description}</p>
                 <div className="mt-3 text-xs text-emerald-600 font-semibold">Click for details →</div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 
@@ -841,7 +805,7 @@ const TeamsPage: React.FC<TeamsPageProps> = ({ navigateToTeamDetail, setPage }) 
           </p>
           <div className="text-center">
             <button
-              onClick={() => setPage('team')}
+              onClick={() => navigate('/team')}
               className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
             >
               Meet the Team
@@ -1137,12 +1101,9 @@ const PartnersPage = () => {
 };
 
 // Team Detail Page
-interface TeamDetailPageProps {
-  teamIndex: number;
-  setPage: (page: PageType) => void;
-}
-
-const TeamDetailPage: React.FC<TeamDetailPageProps> = ({ teamIndex, setPage }) => {
+const TeamDetailPage = () => {
+  const { teamIndex } = useParams<{ teamIndex: string }>();
+  const navigate = useNavigate();
   const teams = [
     {
       name: 'Atrazine Team',
@@ -1200,14 +1161,19 @@ const TeamDetailPage: React.FC<TeamDetailPageProps> = ({ teamIndex, setPage }) =
     }
   ];
 
-  const team = teams[teamIndex];
+  const parsedTeamIndex = parseInt(teamIndex || '0', 10);
+  const team = teams[parsedTeamIndex];
+
+  if (!team) {
+    return <div>Team not found</div>;
+  }
 
   return (
     <div className="py-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back button */}
         <button
-          onClick={() => setPage('teams')}
+          onClick={() => navigate('/teams')}
           className="mb-8 text-emerald-600 hover:text-emerald-700 font-semibold flex items-center"
         >
           ← Back to Teams
@@ -1273,7 +1239,7 @@ const TeamDetailPage: React.FC<TeamDetailPageProps> = ({ teamIndex, setPage }) =
             <h2 className="text-2xl font-bold mb-4 text-stone-900">Interested in Joining?</h2>
             <p className="text-stone-700 mb-4">We welcome students from all majors. Subteam meetings are scheduled after classes begin.</p>
             <button
-              onClick={() => setPage('team')}
+              onClick={() => navigate('/team')}
               className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
             >
               Meet the Team
@@ -1286,13 +1252,9 @@ const TeamDetailPage: React.FC<TeamDetailPageProps> = ({ teamIndex, setPage }) =
 };
 
 // Person Detail Page
-interface PersonDetailPageProps {
-  type: 'advisor' | 'student' | 'alumni';
-  index: number;
-  setPage: (page: PageType) => void;
-}
-
-const PersonDetailPage: React.FC<PersonDetailPageProps> = ({ type, index, setPage }) => {
+const PersonDetailPage = () => {
+  const { type, index } = useParams<{ type: 'advisor' | 'student' | 'alumni'; index: string }>();
+  const navigate = useNavigate();
   const advisors = [
     {
       name: 'Dr. Pamela Pollet',
@@ -1467,7 +1429,13 @@ const PersonDetailPage: React.FC<PersonDetailPageProps> = ({ type, index, setPag
     }
   ];
 
-  const person = type === 'advisor' ? advisors[index] : type === 'student' ? students[index] : alumni[index];
+  const personIndex = parseInt(index || '0', 10);
+  const person = type === 'advisor' ? advisors[personIndex] : type === 'student' ? students[personIndex] : alumni[personIndex];
+
+  if (!person) {
+    return <div>Person not found</div>;
+  }
+
   const hasImage = 'image' in person && person.image;
 
   return (
@@ -1475,7 +1443,7 @@ const PersonDetailPage: React.FC<PersonDetailPageProps> = ({ type, index, setPag
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back button */}
         <button
-          onClick={() => setPage('team')}
+          onClick={() => navigate('/team')}
           className="mb-8 text-emerald-600 hover:text-emerald-700 font-semibold flex items-center"
         >
           ← Back to People
@@ -1547,7 +1515,7 @@ const PersonDetailPage: React.FC<PersonDetailPageProps> = ({ type, index, setPag
 };
 
 // Footer
-const Footer: React.FC<FooterProps> = ({ setPage }) => {
+const Footer = () => {
   return (
     <footer className="bg-stone-900 text-stone-300 py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1567,14 +1535,21 @@ const Footer: React.FC<FooterProps> = ({ setPage }) => {
           <div>
             <h3 className="text-white font-bold mb-4">Quick Links</h3>
             <div className="space-y-2">
-              {(['home', 'mission', 'team', 'teams', 'publications', 'partners'] as const).map((page) => (
-                <button
-                  key={page}
-                  onClick={() => setPage(page)}
-                  className="block hover:text-emerald-400 transition-colors capitalize"
+              {[
+                { path: '/', label: 'Home' },
+                { path: '/mission', label: 'Mission' },
+                { path: '/team', label: 'People' },
+                { path: '/teams', label: 'Teams' },
+                { path: '/publications', label: 'Recent Events' },
+                { path: '/partners', label: 'Partners' }
+              ].map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className="block hover:text-emerald-400 transition-colors"
                 >
-                  {page === 'team' ? 'People' : page === 'publications' ? 'Recent Events' : page}
-                </button>
+                  {item.label}
+                </Link>
               ))}
             </div>
           </div>
@@ -1610,4 +1585,4 @@ const Footer: React.FC<FooterProps> = ({ setPage }) => {
   );
 };
 
-export default Router;
+export default App;
