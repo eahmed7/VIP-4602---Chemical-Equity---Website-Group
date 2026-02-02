@@ -1039,6 +1039,38 @@ const PublicationsPage = () => {
 
 // Partners Page
 const PartnersPage = () => {
+  const guestSpeakers = [
+    {
+      name: 'Dr. Rebecca Watts Hull',
+      title: 'Assistant Director, Faculty Development for Sustainability Education Initiatives',
+      department: 'Center for Teaching and Learning, Georgia Tech',
+      talkTitle: 'Academics and Advocacy',
+      bio: 'Dr. Watts Hull directs strategic efforts and professional development programs that advance education for sustainability, engaging faculty across disciplines to embed real-world problem-solving into their course design and teaching practices. She serves on AASHE\'s Advisory Council and manages Georgia Tech\'s role as an AASHE Center for Sustainability Across the Curriculum.',
+      profileLink: 'https://ctl.gatech.edu/rebecca-watts-hull-phd/',
+      initials: 'RWH'
+    }
+    // Scott Smith - info pending from BioLab team
+  ];
+
+  const interviews = [
+    {
+      title: 'Employees claim company gave them false sense of security, now some are dying of cancer',
+      source: '11Alive News',
+      type: 'News Article',
+      description: 'Coverage of a lawsuit involving Trimac Transportation where workers allege exposure to cancer-causing chemicals. The article highlights inadequate safety protocols and the human cost of workplace chemical exposure.',
+      url: 'https://www.11alive.com/article/news/local/jobs/trimac-transportation-cancer-lawsuit-chemicals-dying/85-a5fd61ae-9652-4246-8f50-d0b00f24d494',
+      topic: 'Chemical Exposure & Modeling Project'
+    },
+    {
+      title: 'Chemical Exposure Investigation',
+      source: 'YouTube',
+      type: 'Video',
+      description: 'Video interview discussing chemical exposure research and the modeling project.',
+      url: 'https://www.youtube.com/watch?v=I9E_ZZoTns8',
+      topic: 'Chemical Exposure & Modeling Project'
+    }
+  ];
+
   return (
     <div className="py-24">
       <div className="max-w-6xl mx-auto px-6 lg:px-8">
@@ -1065,6 +1097,87 @@ const PartnersPage = () => {
           </div>
         </div>
 
+        {/* Guest Speakers Section */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold mb-8 text-gray-900">Guest Speakers</h2>
+          <div className="grid grid-cols-1 gap-6">
+            {guestSpeakers.map((speaker, i) => (
+              <div key={i} className="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm">
+                <div className="flex flex-col md:flex-row gap-6">
+                  <div className="flex-shrink-0 flex justify-center">
+                    <div className="w-24 h-24 bg-emerald-500 rounded-full flex items-center justify-center text-white text-2xl font-bold shadow-md">
+                      {speaker.initials}
+                    </div>
+                  </div>
+                  <div className="flex-grow">
+                    <div className="flex items-start justify-between mb-2">
+                      <div>
+                        <h3 className="text-2xl font-bold text-gray-900">{speaker.name}</h3>
+                        <p className="text-emerald-600 font-medium">{speaker.title}</p>
+                        <p className="text-gray-500 text-sm">{speaker.department}</p>
+                      </div>
+                    </div>
+                    <div className="bg-emerald-50 px-4 py-2 rounded-lg inline-block mb-4">
+                      <span className="text-emerald-700 font-semibold">Talk: "{speaker.talkTitle}"</span>
+                    </div>
+                    <p className="text-gray-700 leading-relaxed mb-4">{speaker.bio}</p>
+                    <a
+                      href={speaker.profileLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-600 hover:text-emerald-700 font-semibold"
+                    >
+                      View Profile →
+                    </a>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* In the News Section */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold mb-8 text-gray-900">In the News</h2>
+          <div className="bg-gray-50 rounded-2xl p-8 border border-gray-100">
+            <p className="text-gray-600 text-lg">
+              Dr. Houlroyd has been conducting interviews on silicosis cases. News coverage coming soon.
+            </p>
+          </div>
+        </div>
+
+        {/* Interviews & Media Section */}
+        <div className="mb-16">
+          <h2 className="text-3xl font-bold mb-8 text-gray-900">Interviews & Media</h2>
+          <p className="text-gray-600 mb-6">Past interviews related to chemical exposure and the modeling project.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {interviews.map((interview, i) => (
+              <a
+                key={i}
+                href={interview.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-white rounded-2xl p-8 hover:shadow-xl transition-all border border-gray-100 group block"
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">
+                    {interview.type}
+                  </span>
+                  <BookOpen className="w-5 h-5 text-gray-400 group-hover:text-emerald-600 transition-colors" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-emerald-600 transition-colors">
+                  {interview.title}
+                </h3>
+                <p className="text-gray-600 mb-4">{interview.description}</p>
+                <div className="flex items-center justify-between">
+                  <p className="text-sm text-gray-500">{interview.source}</p>
+                  <span className="text-xs text-emerald-600 bg-emerald-50 px-2 py-1 rounded">{interview.topic}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+
         {/* Resources Section */}
         <div className="mb-16">
           <h2 className="text-3xl font-bold mb-8 text-gray-900">Resources & Media</h2>
@@ -1081,6 +1194,19 @@ const PartnersPage = () => {
               </h3>
               <p className="text-gray-600 mb-4">Interview with Pam Kirkland discussing the BioLab fire investigation and its impact on the community.</p>
               <p className="text-sm text-gray-500">Coming soon</p>
+            </div>
+            <div className="bg-white rounded-2xl p-8 hover:shadow-xl transition-all border border-gray-100">
+              <div className="flex items-start justify-between mb-4">
+                <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                  Video
+                </span>
+                <BookOpen className="w-5 h-5 text-gray-400" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">
+                Wicked Problem: Sustainability Education
+              </h3>
+              <p className="text-gray-600 mb-4">Multi-university project video featuring Hunter, Diya, Eva, Lilly, and team members discussing sustainability education.</p>
+              <p className="text-sm text-gray-500">Coming soon - Video in editing</p>
             </div>
           </div>
         </div>
